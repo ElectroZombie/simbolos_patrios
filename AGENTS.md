@@ -1,0 +1,91 @@
+# AGENTS.md — Guide for AI agents
+
+This file is the entry point for any AI agent or coding assistant working on this
+repository. Read it before touching code.
+
+## ElectroZombie basics (always)
+Load the `electrozombie-basics` skill at the start of every user request, before any other action.
+
+## What this project is
+
+**Símbolos Nacionales** (`simbolos_nacionales_ult`, v1.7.7) is a Flutter mobile
+application to learn and study Cuba's national symbols and patriotic attributes.
+It is organized as a linear course of **6 chapters**; each chapter unlocks the next
+once it is completed. Progress is persisted in a local SQLite database.
+
+Author: Eric Michel Villavicencio Reyes (ElectroZombie) — `daphniphyllum901@gmail.com`.
+
+Canonical documentation lives in [`docs/`](docs/README.md). Each fact has one owning
+doc; this file only summarizes and links.
+
+## Tech stack
+
+| Area | Choice |
+|---|---|
+| Framework | Flutter (Material 3), Dart SDK `>=3.4.0 <4.0.0` |
+| State | `provider` (`ChangeNotifier`) |
+| Persistence | `sqflite` (Android) / `sqflite_common_ffi` (Linux/desktop) |
+| Prefs | `shared_preferences` |
+| Links | `url_launcher` |
+| Lint | `flutter_lints` (`analysis_options.yaml`) |
+
+Full version/build matrix: [`docs/README.md`](docs/README.md).
+
+## Architecture (short)
+
+3-layer, provider-based. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for detail.
+
+```
+lib/
+├── main.dart                 # entry, DB init, MaterialApp + routes, top-level ChapterProvider
+├── views/                    # screens: LandingView, ContextualMap, ChapterInfo
+├── providers/                # ChapterProvider (course progress), LanguageProvider (info sheet EN/ES)
+├── services/                 # DBService (open/seed/query), ChapterService (SQL against `chapter`)
+├── models/                   # ChapterModel
+├── structs/                  # ContextualIcon, InfoSheetData
+├── styles/                   # buttonStyle / iconButtonStyle / iconButtonEnabledStyle / dialogButtonStyle
+├── widgets/                  # gradient, info_sheet, confirmDialogWidget, errorDialogWidget
+└── utils/                    # enums, Tuple
+```
+
+- **Routes** (named, in `main.dart`): `/` → `LandingView`, `/contextual_map` → `ContextualMap`, `/chapter_info` → `ChapterInfo`.
+- **Progress model**: `chapter(id_chapter, name_chapter, activated)`. Note the inversion — `activated == 0` means **unlocked/true**, `activated == 1` means **locked/false** (`ChapterService.getChapters`).
+- **DB files**: Android → `route.db`; other platforms → `testdb.db`. `initializeDB()` seeds 6 chapters when the table is empty.
+- **Chapter content**: text from `assets/json/chapter_info_<id>.json`, images from `assets/images/info_<id>_<n>.png`.
+
+## Commands
+
+```bash
+flutter pub get                 # install deps
+flutter analyze                 # lint (flutter_lints)
+flutter test                    # tests (none yet — see docs/MISSING_ELEMENTS.md)
+flutter run                     # run on attached device/emulator
+flutter build apk --debug       # debug APK
+flutter build apk --release     # release APK (see BUILD_ANDROID.md for this PC's Gradle/AGP/Kotlin)
+```
+
+Android build specifics (cached Gradle 9.7.1 / AGP 9.1.0 / Kotlin 2.2.20): see
+[`BUILD_ANDROID.md`](BUILD_ANDROID.md).
+
+## Conventions
+
+- Keep the existing layer boundaries (`views` → `providers` → `services`/`models`). Do not put SQL in views or widgets.
+- Read/refresh state through `provider`; do not mutate `ChapterProvider.chapters` from views.
+- Match the surrounding Dart style: `flutter_lints`, 2-space indent, `const` where possible.
+- Every visual/style change should be verified by the user (this is a UI app). See [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md).
+- Commit each logical step with the user's global git identity. Tag only real milestones (see [`docs/TODO.md`](docs/TODO.md)).
+
+## Where to look
+
+| Need | Doc |
+|---|---|
+| What it is, setup, build, run, test | [`docs/README.md`](docs/README.md) |
+| End-user install/usage/FAQ | [`docs/GUIDELINES.md`](docs/GUIDELINES.md) |
+| Roadmap | [`docs/TODO.md`](docs/TODO.md) |
+| How to contribute, canon, rules | [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) |
+| Architecture / engineering | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
+| Visual styles | [`docs/STYLES.md`](docs/STYLES.md) |
+| Missing elements by priority | [`docs/MISSING_ELEMENTS.md`](docs/MISSING_ELEMENTS.md) |
+
+There is **no** programmatic API and **no** external SaaS integration, so `docs/API.md`
+and `docs/SAAS.md` do not exist.
