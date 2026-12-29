@@ -43,3 +43,9 @@ app.*.map.json
 /android/app/release
 
 /informacion
+
+# Generated app binaries
+*.apk
+
+# Graphify knowledge map (generated, regenerated with `graphify .`)
+graphify-out/
