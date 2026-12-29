@@ -15,6 +15,8 @@ prioritized. Ordered by priority.
 - [x] Soporte Android + Linux de escritorio (sqflite / sqflite FFI).
 - [x] Build de APK documentado en `BUILD_ANDROID.md`.
 - [x] Documentación canónica en `docs/` y guía para agentes en `AGENTS.md`.
+- [x] Toolchain de Android actualizado (Gradle 9.7.1, AGP 9.1.0, Kotlin 2.2.20) — APK v1.7.7
+      reconstruido e instalado en Android 14 (SM A245M, dic 2026).
 
 ## Pending (by priority)
 
@@ -22,13 +24,15 @@ prioritized. Ordered by priority.
    (lógica no trivial: inversión `activated`, desbloqueo).
 2. **Limpieza de deuda de datos** — documentar y, si se decide, corregir la inversión
    `activated == 0 ⇒ unlocked` sin romper bases existentes (ver `MISSING_ELEMENTS.md`).
-3. **Idioma real** — el toggle EN/ES solo afecta al panel de información; el resto de la app
+3. **Migrar Kotlin 2.2.20 → ≥ 2.3.20 o Built-in Kotlin** — Flutter deprecará 2.2.20
+   (advertencia en cada build; ver `MISSING_ELEMENTS.md`).
+4. **Idioma real** — el toggle EN/ES solo afecta al panel de información; el resto de la app
    está en español. Internacionalizar de verdad o documentar el alcance actual.
-4. **Firma de release** — el APK de release se firma con la clave de debug
+5. **Firma de release** — el APK de release se firma con la clave de debug
    (`android/app/build.gradle`); configurar un `keystore` propio.
-5. **Gestión de contenido** — mover textos/imágenes fuera del bundle a algo editable sin
+6. **Gestión de contenido** — mover textos/imágenes fuera del bundle a algo editable sin
    recompilar (si el caso de uso lo requiere).
-6. **Accesibilidad** — revisar contraste, tamaños táctiles y etiquetas semánticas.
+7. **Accesibilidad** — revisar contraste, tamaños táctiles y etiquetas semánticas.
 
 ## Evergreen
 

@@ -22,11 +22,11 @@ This is the developer entry point. For end-user guidance see
 
 | Component | Version |
 |---|---|
-| Flutter SDK | 3.22.0 (Dart SDK `>=3.4.0 <4.0.0`) |
+| Flutter SDK | 3.22.0 original · 3.47.9 in current rebuild (Dart SDK `>=3.4.0 <4.0.0`) |
 | Java | 17.0.15+6 |
 | SQLite 3 | 3.49.2 |
 | Android SDK | 31.0.0 |
-| Tested on | Linux x64 (Arch) |
+| Tested on | Linux x64 (Manjaro) · Android 14 (SM A245M) |
 
 Dependencies are declared in `pubspec.yaml`:
 `sqflite`, `shared_preferences`, `path`, `provider`, `url_launcher`; dev:
