@@ -29,14 +29,21 @@ class ChapterService {
     }
   }
 
+  /// Idempotent seeding: existing rows are ignored (progress preserved),
+  /// so chapters added in later app versions appear on old installs too.
+  /// Note the historical inversion kept for compatibility:
+  /// activated == 0 means unlocked, 1 means locked.
   static Future<void> insertChapters(
       Database db, List<String> chapterNames) async {
     for (int i = 1; i <= chapterNames.length; i++) {
-      await db.insert('chapter', {
-        'id_chapter': i,
-        'name_chapter': chapterNames[i - 1],
-        'activated': ((i == 1) ? 0 : 1)
-      });
+      await db.insert(
+          'chapter',
+          {
+            'id_chapter': i,
+            'name_chapter': chapterNames[i - 1],
+            'activated': ((i == 1) ? 0 : 1)
+          },
+          conflictAlgorithm: ConflictAlgorithm.ignore);
     }
   }
 
@@ -45,8 +52,8 @@ class ChapterService {
         where: 'id_chapter = ?', whereArgs: [chapter.chapterID]);
   }
 
-  static Future<void> cleanProgress(Database db) async {
-    for (int i = 2; i <= 6; i++) {
+  static Future<void> cleanProgress(Database db, int totalChapters) async {
+    for (int i = 2; i <= totalChapters; i++) {
       await db.update('chapter', {'activated': 1},
           where: 'id_chapter = ?', whereArgs: [i]);
     }
