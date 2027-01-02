@@ -1,10 +1,10 @@
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:simbolos_nacionales_ult/structs/info_sheet_data.dart';
 import 'package:simbolos_nacionales_ult/utils/tuple.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 
-import '../providers/language_provider.dart';
+import '../blocs/language_bloc.dart';
 import '../utils/enum_types.dart';
 import '../widgets/gradient.dart';
 import '../styles/button_style.dart';
@@ -25,9 +25,9 @@ infoSheet(
               width: MediaQuery.of(context).size.width,
               child: SingleChildScrollView(
                   child: Center(
-                child: ChangeNotifierProvider(
-                  create: (context) => LanguageProvider(),
-                  builder: (context, child) => Column(
+                child: BlocProvider(
+                  create: (context) => LanguageBloc(),
+                  child: Builder(builder: (context) => Column(
                     children: [
                       SizedBox(
                           height: MediaQuery.of(context).size.height * 5 / 100),
@@ -61,10 +61,11 @@ infoSheet(
                                   child: Padding(
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 10),
-                                      child: Consumer<LanguageProvider>(
-                                          builder: (context, data, child) =>
+                                      child: BlocBuilder<LanguageBloc,
+                                          LanguageState>(
+                                          builder: (context, state) =>
                                               _showText(
-                                                  data.language,
+                                                  state.language,
                                                   colors,
                                                   2,
                                                   infoSheetData.optionList))),
@@ -93,14 +94,14 @@ infoSheet(
                                         9 /
                                         10,
                                     child: Column(children: [
-                                      Consumer<LanguageProvider>(
-                                          builder: (context, data, child) =>
+                                      BlocBuilder<LanguageBloc, LanguageState>(
+                                          builder: (context, state) =>
                                               Padding(
                                                   padding: const EdgeInsets
                                                       .symmetric(
                                                       horizontal: 10),
                                                   child: _showText(
-                                                      data.language,
+                                                      state.language,
                                                       colors,
                                                       0,
                                                       infoSheetData
@@ -129,16 +130,20 @@ infoSheet(
                                           const SizedBox(
                                             height: 5,
                                           ),
-                                          Consumer<LanguageProvider>(
-                                              builder: (context, data, child) =>
+                                          BlocBuilder<LanguageBloc, LanguageState>(
+                                              builder: (context, state) =>
                                                   OutlinedButton.icon(
-                                                      onPressed: () =>
-                                                          Provider.of<LanguageProvider>(
-                                                                  context,
-                                                                  listen: false)
-                                                              .changeLanguage(),
+                                                      onPressed: () {
+                                                        final bloc = context
+                                                            .read<LanguageBloc>();
+                                                        bloc.add(ChangeLanguage(
+                                                            bloc.state.language ==
+                                                                    LanguageEnum.en
+                                                                ? LanguageEnum.es
+                                                                : LanguageEnum.en));
+                                                      },
                                                       label: _showText(
-                                                          data.language,
+                                                          state.language,
                                                           colors,
                                                           1,
                                                           infoSheetData
@@ -191,7 +196,7 @@ infoSheet(
                                 ],
                               )))
                     ],
-                  ),
+                  )),
                 ),
               )))
         ]);

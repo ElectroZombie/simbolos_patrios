@@ -1,11 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-import 'providers/chapter_provider.dart';
-import 'providers/settings_provider.dart';
+import 'blocs/chapter_bloc.dart';
+import 'blocs/settings_bloc.dart';
 import 'views/chapter_info_view.dart';
 import 'views/contextual_map_view.dart';
 import 'views/landing_view.dart';
@@ -33,16 +33,16 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
+    return MultiBlocProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => ChapterProvider()),
-        ChangeNotifierProvider(create: (context) => SettingsProvider()..load()),
+        BlocProvider(create: (context) => ChapterBloc()..add(LoadChapters())),
+        BlocProvider(create: (context) => SettingsBloc()..add(LoadSettings())),
       ],
-      child: Consumer<SettingsProvider>(
-        builder: (context, settings, child) => MaterialApp(
+      child: BlocBuilder<SettingsBloc, SettingsState>(
+        builder: (context, settingsState) => MaterialApp(
           theme: ThemeData(
               fontFamily: "Arial",
-              colorScheme: settings.highContrast
+              colorScheme: settingsState.highContrast
                   ? _highContrastScheme
                   : const ColorScheme.light(
                       surface: Color.fromARGB(246, 246, 248, 218),

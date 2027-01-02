@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../blocs/chapter_bloc.dart';
 import '../models/chapter_model.dart';
-import '../providers/chapter_provider.dart';
 import '../styles/button_style.dart';
 import '../utils/enum_types.dart';
 import '../widgets/confirm_dialog_widget.dart';
@@ -31,9 +31,6 @@ class _ContextualMapState extends State<ContextualMap> {
   @override
   Widget build(BuildContext context) {
     ColorScheme colors = Theme.of(context).colorScheme;
-    final provider = Provider.of<ChapterProvider>(context);
-    final int total = provider.totalChapters;
-    final int completed = provider.completedCount;
 
     return Scaffold(
       backgroundColor: colors.surfaceContainerHighest,
@@ -50,14 +47,13 @@ class _ContextualMapState extends State<ContextualMap> {
             tooltip: "Biblioteca de consulta",
           ),
           IconButton(
-            onPressed: () =>
-                confirmDialogWidget("¿Deseas eliminar el progreso actual?", context)
-                    .then((value) {
-                  if (!value) return;
-                  if (!context.mounted) return;
-                  Provider.of<ChapterProvider>(context, listen: false)
-                      .cleanProgress();
-                }),
+            onPressed: () async {
+              final confirmed = await confirmDialogWidget(
+                  "¿Deseas eliminar el progreso actual?", context);
+              if (!confirmed) return;
+              if (!context.mounted) return;
+              context.read<ChapterBloc>().add(ResetProgress());
+            },
             icon: const Icon(Icons.clear_outlined),
             style: iconButtonStyle(colors),
             tooltip: "Reiniciar progreso",
@@ -71,28 +67,38 @@ class _ContextualMapState extends State<ContextualMap> {
           SafeArea(
             child: Column(children: [
               const SizedBox(height: 10),
-              _progressCard(colors, completed, total),
+              BlocBuilder<ChapterBloc, ChapterSnapshot>(
+                builder: (context, state) => state is ChapterLoaded
+                    ? _progressCard(colors, state.completedCount,
+                        state.totalChapters)
+                    : const SizedBox.shrink(),
+              ),
               const SizedBox(height: 6),
               Expanded(
-                child: Consumer<ChapterProvider>(
-                  builder: (context, data, child) => ListView(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 4),
-                    children: [
-                      for (final row in _rows(total))
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              for (final id in row)
-                                _chapterButton(
-                                    colors, data, data.getChapter(id)),
-                            ],
+                child: BlocBuilder<ChapterBloc, ChapterSnapshot>(
+                  builder: (context, state) {
+                    if (state is! ChapterLoaded) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    return ListView(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                      children: [
+                        for (final row in _rows(state.totalChapters))
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                for (final id in row)
+                                  _chapterButton(colors, state,
+                                      state.getChapter(id)!),
+                              ],
+                            ),
                           ),
-                        ),
-                    ],
-                  ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ]),
@@ -102,7 +108,7 @@ class _ContextualMapState extends State<ContextualMap> {
     );
   }
 
-  /// Rows of 3 / 3 / 2 / 2 chapter buttons.
+  /// Rows of 3 / 3 / 3 / 1 chapter buttons.
   List<List<int>> _rows(int total) {
     final rows = <List<int>>[];
     for (var i = 1; i <= total; i += 3) {
@@ -152,10 +158,10 @@ class _ContextualMapState extends State<ContextualMap> {
   }
 
   Widget _chapterButton(
-      ColorScheme colors, ChapterProvider provider, ChapterModel chapter) {
-    final state = provider.stateOf(chapter.chapterID);
+      ColorScheme colors, ChapterLoaded state, ChapterModel chapter) {
+    final chapterState = state.stateOf(chapter.chapterID);
 
-    final (Icon icon, Color fill, Color iconColor) = switch (state) {
+    final (Icon icon, Color fill, Color iconColor) = switch (chapterState) {
       ChapterState.completed => (
           const Icon(Icons.check_circle_rounded, size: 30),
           const Color.fromARGB(255, 76, 175, 80),
@@ -188,7 +194,7 @@ class _ContextualMapState extends State<ContextualMap> {
           ],
         ),
         child: IconButton(
-          onPressed: () => _openChapter(chapter, state),
+          onPressed: () => _openChapter(chapter, chapterState),
           icon: icon,
           color: iconColor,
           iconSize: 30,

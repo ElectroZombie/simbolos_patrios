@@ -29,6 +29,9 @@ prioritized. Ordered by priority.
       (fuente A−/A+, lectura en voz alta, swipe, alto contraste), audio del Himno con
       reproductor, biblioteca de búsqueda, y rediseño de la pantalla de capítulo con
       secciones numeradas, separadores y tarjetas.
+- [x] Migración de estado a **BLoC** (`flutter_bloc`) desde `provider` (v1.8.0):
+      ChapterBloc/SettingsBloc/LanguageBloc, estado `ChapterLoaded` con lógica pura
+      testeable, y test nuevo de estado. Documentado en `ARCHITECTURE.md` y `DB_DESIGN.md`.
 
 ## Backlog — propuestas de contenido (pendientes de aprobación)
 

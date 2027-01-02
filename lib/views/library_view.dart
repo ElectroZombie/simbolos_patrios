@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../providers/chapter_provider.dart';
+import '../blocs/chapter_bloc.dart';
 import '../services/content_service.dart';
 import '../services/db_service.dart';
 import '../utils/enum_types.dart';
@@ -31,9 +31,12 @@ class _LibraryViewState extends State<LibraryView> {
   }
 
   Future<void> _load() async {
-    final provider = Provider.of<ChapterProvider>(context, listen: false);
+    final chapterState = context.read<ChapterBloc>().state;
+    final total = chapterState is ChapterLoaded
+        ? chapterState.totalChapters
+        : DBService.chapterNames.length;
     final texts = await ContentService.loadAllChapterInfo(
-        List.generate(provider.totalChapters, (i) => i + 1));
+        List.generate(total, (i) => i + 1));
     if (mounted) {
       setState(() {
         this.texts = texts;
@@ -43,8 +46,8 @@ class _LibraryViewState extends State<LibraryView> {
   }
 
   Future<void> _open(int id) async {
-    final provider = Provider.of<ChapterProvider>(context, listen: false);
-    if (!provider.isUnlocked(id)) {
+    final chapterState = context.read<ChapterBloc>().state;
+    if (chapterState is! ChapterLoaded || !chapterState.isUnlocked(id)) {
       errorDialogWidget(
           "Completa las clases anteriores para acceder a la Clase $id.", context);
       return;
@@ -57,27 +60,7 @@ class _LibraryViewState extends State<LibraryView> {
   @override
   Widget build(BuildContext context) {
     ColorScheme colors = Theme.of(context).colorScheme;
-    final provider = Provider.of<ChapterProvider>(context);
     final String query = _query.text.trim().toLowerCase();
-
-    final List<Widget> tiles = [];
-    for (var id = 1; id <= provider.totalChapters; id++) {
-      final chapter = provider.getChapter(id);
-      final sections = texts[id] ?? const <String>[];
-      if (query.isEmpty) {
-        tiles.add(_chapterTile(colors, provider, id, chapter.chapterName,
-            "Clase $id · ${sections.length} secciones", id));
-      } else {
-        for (final text in sections) {
-          final hit = _snippet(text.toLowerCase(), query);
-          if (hit != null) {
-            tiles.add(_chapterTile(colors, provider, id, chapter.chapterName,
-                "Clase $id · “$hit”", id));
-            break; // one hit per chapter is enough
-          }
-        }
-      }
-    }
 
     return Scaffold(
       backgroundColor: colors.surfaceContainerHighest,
@@ -117,19 +100,52 @@ class _LibraryViewState extends State<LibraryView> {
             ),
           ),
           Expanded(
-            child: loading
-                ? const Center(child: CircularProgressIndicator())
-                : tiles.isEmpty
+            child: BlocBuilder<ChapterBloc, ChapterSnapshot>(
+              builder: (context, chapterState) {
+                if (loading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (chapterState is! ChapterLoaded) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final tiles = _tiles(colors, chapterState, query);
+                return tiles.isEmpty
                     ? _emptyState(colors, query)
                     : ListView.builder(
                         padding: const EdgeInsets.only(bottom: 16),
                         itemCount: tiles.length,
                         itemBuilder: (context, i) => tiles[i],
-                      ),
+                      );
+              },
+            ),
           ),
         ]),
       ]),
     );
+  }
+
+  List<Widget> _tiles(
+      ColorScheme colors, ChapterLoaded state, String query) {
+    final List<Widget> tiles = [];
+    for (var id = 1; id <= state.totalChapters; id++) {
+      final chapter = state.getChapter(id);
+      if (chapter == null) continue;
+      final sections = texts[id] ?? const <String>[];
+      if (query.isEmpty) {
+        tiles.add(_chapterTile(colors, state, id, chapter.chapterName,
+            "Clase $id · ${sections.length} secciones"));
+      } else {
+        for (final text in sections) {
+          final hit = _snippet(text.toLowerCase(), query);
+          if (hit != null) {
+            tiles.add(_chapterTile(colors, state, id, chapter.chapterName,
+                "Clase $id · “$hit”"));
+            break; // one hit per chapter is enough
+          }
+        }
+      }
+    }
+    return tiles;
   }
 
   Widget _emptyState(ColorScheme colors, String query) {
@@ -143,10 +159,10 @@ class _LibraryViewState extends State<LibraryView> {
     );
   }
 
-  Widget _chapterTile(ColorScheme colors, ChapterProvider provider, int id,
-      String name, String subtitle, int chapterId) {
-    final state = provider.stateOf(id);
-    final IconData icon = switch (state) {
+  Widget _chapterTile(
+      ColorScheme colors, ChapterLoaded state, int id, String name, String subtitle) {
+    final chapterState = state.stateOf(id);
+    final IconData icon = switch (chapterState) {
       ChapterState.completed => Icons.check_circle_rounded,
       ChapterState.available => Icons.star_rounded,
       ChapterState.locked => Icons.lock_outline_rounded,
@@ -160,7 +176,7 @@ class _LibraryViewState extends State<LibraryView> {
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         child: ListTile(
           leading: Icon(icon,
-              color: state == ChapterState.locked
+              color: chapterState == ChapterState.locked
                   ? const Color.fromARGB(200, 120, 120, 120)
                   : Colors.white),
           title: Text(name,
@@ -174,7 +190,7 @@ class _LibraryViewState extends State<LibraryView> {
               style: TextStyle(fontSize: 12, color: colors.onPrimary)),
           trailing: const Icon(Icons.chevron_right_rounded,
               color: Colors.white),
-          onTap: () => _open(chapterId),
+          onTap: () => _open(id),
         ),
       ),
     );

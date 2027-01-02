@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:simbolos_nacionales_ult/structs/info_sheet_data.dart';
 import 'package:simbolos_nacionales_ult/utils/enum_types.dart';
 
-import '../providers/chapter_provider.dart';
 import '../styles/button_style.dart';
 import '../utils/tuple.dart';
 import '../widgets/gradient.dart';
@@ -12,8 +10,8 @@ import '../widgets/info_sheet.dart';
 class LandingView extends StatelessWidget {
   const LandingView({super.key});
 
-  void goToContextualMap(context) async {
-    await Provider.of<ChapterProvider>(context, listen: false).setValues();
+  void goToContextualMap(context) {
+    // ChapterBloc loads at app startup; just navigate.
     Navigator.pushNamed(context, '/contextual_map');
   }
 

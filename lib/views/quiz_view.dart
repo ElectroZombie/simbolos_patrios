@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../models/quiz_model.dart';
-import '../providers/chapter_provider.dart';
+import '../blocs/chapter_bloc.dart';
 import '../services/content_service.dart';
 import '../styles/button_style.dart';
 import '../widgets/gradient.dart';
@@ -72,8 +72,7 @@ class _QuizViewState extends State<QuizView> {
     } else {
       final passed = score >= kQuizPassScore;
       if (passed) {
-        await Provider.of<ChapterProvider>(context, listen: false)
-            .markQuizPassed(chapterId, score);
+        context.read<ChapterBloc>().add(QuizPassed(chapterId, score));
       }
       setState(() => finished = true);
     }
@@ -200,8 +199,9 @@ class _QuizViewState extends State<QuizView> {
 
   Widget _resultScreen(BuildContext context, ColorScheme colors) {
     final passed = score >= kQuizPassScore;
-    final provider = Provider.of<ChapterProvider>(context, listen: false);
-    final bool hasNext = chapterId < provider.totalChapters;
+    final chapterState = context.read<ChapterBloc>().state;
+    final bool hasNext =
+        chapterState is ChapterLoaded && chapterId < chapterState.totalChapters;
 
     return Center(
       child: Card(

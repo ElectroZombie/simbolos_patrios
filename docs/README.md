@@ -75,16 +75,16 @@ debug key by default (see `android/app/build.gradle`).
 
 ```
 lib/
-├── main.dart          # entry point, idempotent DB seed, theme (+high contrast), named routes
+├── main.dart          # entry point, idempotent DB seed, MultiBlocProvider + theme, named routes
 ├── views/             # LandingView, ContextualMap, ChapterInfo, QuizView, LibraryView
-├── providers/         # ChapterProvider, SettingsProvider, LanguageProvider
+├── blocs/             # ChapterBloc, SettingsBloc, LanguageBloc (events + states per file)
 ├── services/          # DBService, ChapterService, QuizService, ContentService
 ├── models/            # ChapterModel, QuizQuestion, QuizResult
-├── structs/           # ContextualIcon, InfoSheetData
+├── structs/           # InfoSheetData
 ├── styles/            # button_style.dart (incl. quizOptionStyle)
 ├── widgets/           # gradient, info_sheet, section_divider, zoomable_image, himno_player, dialogs
 └── utils/             # enum_types.dart (incl. ChapterState), tuple.dart
-test/                  # quiz_service_test.dart (first automated test of the project)
+test/                  # quiz_service_test.dart + chapter_state_test.dart
 assets/
 ├── images/            # UI + chapter images (info_<id>_<n>.png)
 ├── json/              # chapter_info_<id>.json + quiz_<id>.json (10 chapters)

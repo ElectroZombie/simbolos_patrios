@@ -5,9 +5,9 @@ Guide and canon for contributors. Read this before opening a PR.
 ## Licensing & legal
 
 - Author: Eric Michel Villavicencio Reyes (ElectroZombie).
-- Third-party dependencies retain their own licenses (Flutter BSD-3, sqflite BSD-2,
-  provider MIT, url_launcher BSD-3, shared_preferences BSD-3). Do not vendor third-party
-  code without preserving its license and attribution.
+- Third-party dependencies retain their own licenses (Flutter BSD-3, sqflite MIT,
+  flutter_bloc MIT, url_launcher BSD-3, shared_preferences BSD-3, audioplayers BSD-3).
+  Do not vendor third-party code without preserving its license and attribution.
 - Multimedia assets under `informacion/` are source material (git-ignored) and are not
   distributed. Do not commit them.
 - If you add a dependency, record its license in the PR description and update this
@@ -19,11 +19,12 @@ Guide and canon for contributors. Read this before opening a PR.
 - **Style**: prefer `const`; keep the surrounding style; no new dependencies for a few lines.
 - **Layers**: respect the boundaries in [`ARCHITECTURE.md`](ARCHITECTURE.md).
   - SQL only in `services/`.
-  - State mutations only in `providers/`.
+  - State mutations only in `blocs/` (BLoC events); views dispatch, never mutate.
   - Views/widgets do not access the DB or business rules.
 - **Naming**: classes `UpperCamelCase`, files/methods `snake_case`/`lowerCamelCase` as in the codebase.
-- **Content**: chapter text in `assets/json/chapter_info_<id>.json`; images
-  `assets/images/info_<id>_<n>.png`. `<id>` must match `id_chapter`.
+- **Content**: chapter text in `assets/json/chapter_info_<id>.json`, quiz in
+  `assets/json/quiz_<id>.json`; images `assets/images/info_<id>_<n>.png`. `<id>` must
+  match `id_chapter` (1..10).
 
 ## Workflow
 

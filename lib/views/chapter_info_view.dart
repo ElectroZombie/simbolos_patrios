@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../blocs/chapter_bloc.dart';
+import '../blocs/settings_bloc.dart';
 import '../models/chapter_model.dart';
-import '../providers/chapter_provider.dart';
-import '../providers/settings_provider.dart';
 import '../services/db_service.dart';
 import '../services/content_service.dart';
 import '../styles/button_style.dart';
@@ -94,9 +94,7 @@ class _ChapterInfoState extends State<ChapterInfo> {
   @override
   Widget build(BuildContext context) {
     var colors = Theme.of(context).colorScheme;
-    final provider = Provider.of<ChapterProvider>(context);
     final int id = chapter.chapterID;
-    final bool completed = provider.isCompleted(id);
 
     return Scaffold(
       backgroundColor: colors.surfaceContainerHighest,
@@ -116,12 +114,12 @@ class _ChapterInfoState extends State<ChapterInfo> {
                   final v = details.primaryVelocity ?? 0;
                   if (v > 300) {
                     goToChapter(id - 1);
-                  } else if (v < -300 && _canGoNext(provider, id)) {
+                  } else if (v < -300 && _canGoNext(id)) {
                     goToChapter(id + 1);
                   }
                 },
-                child: Consumer<SettingsProvider>(
-                  builder: (context, settings, child) => ListView(
+                child: BlocBuilder<SettingsBloc, SettingsState>(
+                  builder: (context, settings) => ListView(
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
                     children: [
                       _heroCard(colors),
@@ -133,9 +131,9 @@ class _ChapterInfoState extends State<ChapterInfo> {
                         const HimnoPlayer(),
                       ],
                       sectionDivider(colors),
-                      _evaluationCard(context, colors, provider, completed),
+                      _evaluationCard(context, colors, id),
                       const SizedBox(height: 10),
-                      _navBar(context, colors, provider, id, completed),
+                      _navBar(context, colors, id),
                     ],
                   ),
                 ),
@@ -144,8 +142,12 @@ class _ChapterInfoState extends State<ChapterInfo> {
     );
   }
 
-  bool _canGoNext(ChapterProvider provider, int id) =>
-      id < provider.totalChapters && provider.isUnlocked(id + 1);
+  /// Whether the next chapter is already unlocked (quiz passed).
+  bool _canGoNext(int id) {
+    final state = context.read<ChapterBloc>().state;
+    if (state is! ChapterLoaded) return false;
+    return id + 1 <= state.totalChapters && state.isUnlocked(id + 1);
+  }
 
   Widget _heroCard(ColorScheme colors) {
     return Card(
@@ -182,7 +184,7 @@ class _ChapterInfoState extends State<ChapterInfo> {
   }
 
   Widget _readingToolbar(
-      BuildContext context, ColorScheme colors, SettingsProvider settings) {
+      BuildContext context, ColorScheme colors, SettingsState settings) {
     return Card(
       color: colors.onPrimaryFixedVariant,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -190,7 +192,8 @@ class _ChapterInfoState extends State<ChapterInfo> {
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
           IconButton(
-              onPressed: () => settings.changeFontScale(-0.1),
+              onPressed: () =>
+                  context.read<SettingsBloc>().add(ChangeFontScale(-0.1)),
               icon: const Icon(Icons.text_decrease),
               tooltip: "Reducir texto"),
           Text("${(settings.fontScale * 100).round()}%",
@@ -199,7 +202,8 @@ class _ChapterInfoState extends State<ChapterInfo> {
                   fontWeight: FontWeight.bold,
                   color: colors.onPrimary)),
           IconButton(
-              onPressed: () => settings.changeFontScale(0.1),
+              onPressed: () =>
+                  context.read<SettingsBloc>().add(ChangeFontScale(0.1)),
               icon: const Icon(Icons.text_increase),
               tooltip: "Aumentar texto"),
           IconButton(
@@ -207,16 +211,16 @@ class _ChapterInfoState extends State<ChapterInfo> {
               icon: Icon(speaking ? Icons.stop_circle : Icons.record_voice_over),
               tooltip: speaking ? "Detener lectura" : "Leer en voz alta"),
           IconButton(
-              onPressed: () => settings.toggleHighContrast(),
-              icon: Icon(
-                  settings.highContrast ? Icons.contrast : Icons.contrast),
+              onPressed: () =>
+                  context.read<SettingsBloc>().add(ToggleHighContrast()),
+              icon: const Icon(Icons.contrast),
               tooltip: "Alto contraste"),
         ]),
       ),
     );
   }
 
-  List<Widget> _sections(ColorScheme colors, SettingsProvider settings) {
+  List<Widget> _sections(ColorScheme colors, SettingsState settings) {
     final List<Widget> out = [];
     for (var i = 0; i < info.length; i++) {
       out.add(sectionDivider(colors));
@@ -272,94 +276,100 @@ class _ChapterInfoState extends State<ChapterInfo> {
     );
   }
 
-  Widget _evaluationCard(BuildContext context, ColorScheme colors,
-      ChapterProvider provider, bool completed) {
-    final int id = chapter.chapterID;
-    final result = provider.quizResults[id];
-    final bool hasNext = id < provider.totalChapters;
+  Widget _evaluationCard(BuildContext context, ColorScheme colors, int id) {
+    return BlocBuilder<ChapterBloc, ChapterSnapshot>(
+      builder: (context, chapterState) {
+        final loaded = chapterState is ChapterLoaded;
+        final completed = loaded && chapterState.isCompleted(id);
+        final result = loaded ? chapterState.quizResults[id] : null;
+        final hasNext = loaded && id < chapterState.totalChapters;
 
-    return Card(
-      color: colors.onPrimaryFixedVariant,
-      elevation: 3,
-      shadowColor: colors.tertiary,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(children: [
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(completed ? Icons.verified_rounded : Icons.quiz_rounded,
-                size: 30, color: colors.onPrimary),
-            const SizedBox(width: 8),
-            Text(completed ? "CLASE COMPLETADA" : "EVALUACIÓN",
-                style: TextStyle(
-                    fontSize: 15,
-                    fontFamily: "serif",
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,
-                    color: colors.onPrimary)),
-          ]),
-          const SizedBox(height: 6),
-          Text(
-              completed
-                  ? "Puntaje: ${result?.score ?? 0} de 5${
-                      hasNext ? " · La Clase ${id + 1} está desbloqueada" : ""}"
-                  : "Cuestionario de 5 preguntas. Aprueba con 3 para ${
-                      hasNext ? "desbloquear la Clase ${id + 1}" : "completar el curso"}.",
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: colors.onPrimary)),
-          const SizedBox(height: 10),
-          TextButton(
-            onPressed: () => Navigator.pushReplacementNamed(context, '/quiz',
-                arguments: id),
-            style: buttonStyle(colors),
-            child: Text(completed ? "REPASAR" : "COMENZAR"),
+        return Card(
+          color: colors.onPrimaryFixedVariant,
+          elevation: 3,
+          shadowColor: colors.tertiary,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(children: [
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(completed ? Icons.verified_rounded : Icons.quiz_rounded,
+                    size: 30, color: colors.onPrimary),
+                const SizedBox(width: 8),
+                Text(completed ? "CLASE COMPLETADA" : "EVALUACIÓN",
+                    style: TextStyle(
+                        fontSize: 15,
+                        fontFamily: "serif",
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1,
+                        color: colors.onPrimary)),
+              ]),
+              const SizedBox(height: 6),
+              Text(
+                  completed
+                      ? "Puntaje: ${result?.score ?? 0} de 5${hasNext ? " · La Clase ${id + 1} está desbloqueada" : ""}"
+                      : "Cuestionario de 5 preguntas. Aprueba con 3 para ${hasNext ? "desbloquear la Clase ${id + 1}" : "completar el curso"}.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 13, color: colors.onPrimary)),
+              const SizedBox(height: 10),
+              TextButton(
+                onPressed: () => Navigator.pushReplacementNamed(context, '/quiz',
+                    arguments: id),
+                style: buttonStyle(colors),
+                child: Text(completed ? "REPASAR" : "COMENZAR"),
+              ),
+            ]),
           ),
-        ]),
-      ),
+        );
+      },
     );
   }
 
-  Widget _navBar(BuildContext context, ColorScheme colors,
-      ChapterProvider provider, int id, bool completed) {
-    final bool hasNext = id < provider.totalChapters;
-    final bool canNext = _canGoNext(provider, id);
+  Widget _navBar(BuildContext context, ColorScheme colors, int id) {
+    return BlocBuilder<ChapterBloc, ChapterSnapshot>(
+      builder: (context, chapterState) {
+        final loaded = chapterState is ChapterLoaded;
+        final hasNext = loaded && id < chapterState.totalChapters;
+        final canNext = _canGoNext(id);
 
-    Widget next;
-    if (hasNext) {
-      next = Tooltip(
-        message: canNext
-            ? "Clase ${id + 1}"
-            : "Aprueba el cuestionario para desbloquear la Clase ${id + 1}",
-        child: IconButton(
-          onPressed: canNext ? () => goToChapter(id + 1) : null,
-          icon: const Icon(Icons.arrow_circle_right_outlined),
-          iconSize: 40,
-          style: iconButtonStyle(colors),
-        ),
-      );
-    } else {
-      next = TextButton.icon(
-        onPressed: completed
-            ? () => Navigator.of(context)
-                .pushNamedAndRemoveUntil('/contextual_map', (r) => false)
-            : null,
-        style: buttonStyle(colors),
-        icon: const Icon(Icons.flag_rounded, size: 16),
-        label: const Text("TERMINAR"),
-      );
-    }
+        Widget next;
+        if (hasNext) {
+          next = Tooltip(
+            message: canNext
+                ? "Clase ${id + 1}"
+                : "Aprueba el cuestionario para desbloquear la Clase ${id + 1}",
+            child: IconButton(
+              onPressed: canNext ? () => goToChapter(id + 1) : null,
+              icon: const Icon(Icons.arrow_circle_right_outlined),
+              iconSize: 40,
+              style: iconButtonStyle(colors),
+            ),
+          );
+        } else {
+          next = TextButton.icon(
+            onPressed: loaded && chapterState.isCompleted(id)
+                ? () => Navigator.of(context)
+                    .pushNamedAndRemoveUntil('/contextual_map', (r) => false)
+                : null,
+            style: buttonStyle(colors),
+            icon: const Icon(Icons.flag_rounded, size: 16),
+            label: const Text("TERMINAR"),
+          );
+        }
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        IconButton(
-          onPressed: id > 1 ? () => goToChapter(id - 1) : null,
-          icon: const Icon(Icons.arrow_circle_left_outlined),
-          iconSize: 40,
-          style: iconButtonStyle(colors),
-        ),
-        next,
-      ],
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            IconButton(
+              onPressed: id > 1 ? () => goToChapter(id - 1) : null,
+              icon: const Icon(Icons.arrow_circle_left_outlined),
+              iconSize: 40,
+              style: iconButtonStyle(colors),
+            ),
+            next,
+          ],
+        );
+      },
     );
   }
 }

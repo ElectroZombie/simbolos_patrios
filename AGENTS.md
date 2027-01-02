@@ -23,7 +23,7 @@ doc; this file only summarizes and links.
 | Area | Choice |
 |---|---|
 | Framework | Flutter (Material 3), Dart SDK `>=3.4.0 <4.0.0` |
-| State | `provider` (`ChangeNotifier`) |
+| State | `flutter_bloc` (BLoC) |
 | Persistence | `sqflite` (Android) / `sqflite_common_ffi` (Linux/desktop) |
 | Prefs | `shared_preferences` |
 | Links | `url_launcher` |
@@ -37,11 +37,11 @@ Full version/build matrix: [`docs/README.md`](docs/README.md).
 
 ```
 lib/
-├── main.dart                 # entry, idempotent DB seed (10 chapters), theme (+high contrast), routes
+├── main.dart                 # entry, idempotent DB seed (10 chapters), MultiBlocProvider + theme, routes
 ├── views/                    # LandingView, ContextualMap (progress + 10 chapters), ChapterInfo (sections),
 │                             # QuizView, LibraryView (search)
-├── providers/                # ChapterProvider (10-chapter course + quiz results), SettingsProvider
-│                             # (font scale, high contrast, persisted), LanguageProvider (info sheet EN/ES)
+├── blocs/                    # ChapterBloc (10-chapter course + quiz results), SettingsBloc (font scale +
+│                             # high contrast, persisted), LanguageBloc (info sheet EN/ES) — events+states per file
 ├── services/                 # DBService, ChapterService, QuizService (SQL), ContentService (assets)
 ├── models/                   # ChapterModel, QuizQuestion/QuizResult
 ├── structs/                  # InfoSheetData
@@ -50,8 +50,11 @@ lib/
 └── utils/                    # enums (incl. ChapterState), Tuple
 ```
 
+- **State management**: **BLoC** (`flutter_bloc`) since v1.8.0 (migrated from `provider`).
+  Read with `BlocBuilder`, dispatch with `context.read<XBloc>().add(event)`. `ChapterLoaded`
+  exposes pure course logic (`isUnlocked`, `isCompleted`, `stateOf`, `completedCount`).
 - **Routes**: `/`, `/contextual_map`, `/chapter_info`, `/quiz`, `/library`.
-- **Progress model**: `chapter(id_chapter, name_chapter, activated)` — `activated == 0` means **unlocked** (historical inversion, kept for compatibility). `quiz_result(id_chapter, passed, score, attempts)` — passing the quiz (≥ 3/5) completes a chapter and unlocks the next. `initializeDB()` is **idempotent**: `INSERT OR IGNORE` adds new chapters to old installs without touching progress.
+- **Progress model**: `chapter(id_chapter, name_chapter, activated)` — `activated == 0` means **unlocked** (historical inversion, kept for compatibility). `quiz_result(id_chapter, passed, score, attempts)` — passing the quiz (≥ 3/5) completes a chapter and unlocks the next. `initializeDB()` is **idempotent**: `INSERT OR IGNORE` adds new chapters to old installs without touching progress. Schema details: [`docs/DB_DESIGN.md`](docs/DB_DESIGN.md).
 - **DB files**: Android → `route.db`; other platforms → `testdb.db`.
 - **Chapter content**: text `assets/json/chapter_info_<id>.json`, quiz `assets/json/quiz_<id>.json`, images `assets/images/info_<id>_<n>.png` (optional — chapters 7-10 are text-only), himno audio `assets/audio/himno.mp3`.
 
