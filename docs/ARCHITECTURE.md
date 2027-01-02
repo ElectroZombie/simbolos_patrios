@@ -68,6 +68,10 @@ and decodes `assets/json/chapter_info_<id>.json`.
 - Images: `assets/images/info_<id>_<n>.png` (per paragraph `n`).
 - The `<id>` must match `id_chapter` (1..6). Adding a chapter means adding the JSON,
   images, seeding entry, and the map icon in `ContextualMap`.
+- Sources: chapter texts are original syntheses based on EcuRed
+  (<https://www.ecured.cu>) and Wikipedia ES (<https://es.wikipedia.org>, CC BY-SA 4.0),
+  last revised January 2027. Reused wording from Wikipedia is CC BY-SA; keep the
+  attribution here when editing content.
 
 ## Cross-cutting
 
