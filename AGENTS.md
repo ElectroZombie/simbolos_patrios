@@ -44,7 +44,7 @@ lib/
 │                             # (font scale, high contrast, persisted), LanguageProvider (info sheet EN/ES)
 ├── services/                 # DBService, ChapterService, QuizService (SQL), ContentService (assets)
 ├── models/                   # ChapterModel, QuizQuestion/QuizResult
-├── structs/                  # ContextualIcon, InfoSheetData
+├── structs/                  # InfoSheetData
 ├── styles/                   # button styles incl. quizOptionStyle
 ├── widgets/                  # gradient, info_sheet, section_divider, zoomable_image, himno_player, dialogs
 └── utils/                    # enums (incl. ChapterState), Tuple
