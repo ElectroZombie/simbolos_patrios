@@ -107,7 +107,7 @@ void showSheet(context, colors) {
   List<Tuple<String, String>> optionList = [
     Tuple(
         T: "A mobile application to learn about Cuba's national simbols\n"
-            "(v1.7.7)\n"
+            "(v1.8.0)\n"
             "Developer: "
             "Eric Michel Villavicencio Reyes\n"
             "Building Specs:\n"
@@ -121,7 +121,7 @@ void showSheet(context, colors) {
             "Developed on:\n"
             "Linux x64 6.14.6-arch1-1",
         K: "Una aplicación móvil para apoyar el aprendizaje de los símbolos nacionales de Cuba\n"
-            "(v1.7.7)\n"
+            "(v1.8.0)\n"
             "Desarrollador: "
             "Eric Michel Villavicencio Reyes\n"
             "Especificaciones:\n"

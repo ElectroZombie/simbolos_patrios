@@ -1,213 +1,215 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../structs/contextual_icon.dart';
-import '../widgets/confirm_dialog_widget.dart';
-import '../widgets/error_dialog_widget.dart';
 import '../models/chapter_model.dart';
 import '../providers/chapter_provider.dart';
 import '../styles/button_style.dart';
+import '../utils/enum_types.dart';
+import '../widgets/confirm_dialog_widget.dart';
+import '../widgets/error_dialog_widget.dart';
 
+/// Contents map: 10 chapters with clear states — completed (✓), available
+/// (star), locked (padlock) — and overall course progress.
 class ContextualMap extends StatefulWidget {
   const ContextualMap({super.key});
 
   @override
-  // ignore: library_private_types_in_public_api
-  _ContextualMapState createState() => _ContextualMapState();
+  State<ContextualMap> createState() => _ContextualMapState();
 }
 
 class _ContextualMapState extends State<ContextualMap> {
-  ContextualIcon icon_1 = ContextualIcon(
-      id: 1,
-      activated: true,
-      text: "Clase #1: La bandera de la estrella solitaria");
-  ContextualIcon icon_2 = ContextualIcon(
-      id: 2, activated: false, text: "Clase #2: El himno de Bayamo");
-  ContextualIcon icon_3 = ContextualIcon(
-      id: 3, activated: false, text: "Clase #3: El escudo de la palma real");
-  ContextualIcon icon_4 = ContextualIcon(
-      id: 4, activated: false, text: "Clase #4: La flor Mariposa");
-  ContextualIcon icon_5 =
-      ContextualIcon(id: 5, activated: false, text: "Clase #5: El tocororo");
-  ContextualIcon icon_6 =
-      ContextualIcon(id: 6, activated: false, text: "Clase #6: La palma real");
-
-  Map<int, ContextualIcon> M = {};
-
-  @override
-  void initState() {
-    super.initState();
-
-    M = {1: icon_1, 2: icon_2, 3: icon_3, 4: icon_4, 5: icon_5, 6: icon_6};
-  }
-
-  void goToChapterInfo(context, ChapterModel chapter) async {
-    await Provider.of<ChapterProvider>(context, listen: false)
-        .activateNextChapter(chapter.chapterID + 1);
-
-    Navigator.pushNamed(context, '/chapter_info', arguments: chapter);
-  }
-
-  void addClickCount(ChapterModel chapter) {
-    if (!M[chapter.chapterID]!.activated) {
+  void _openChapter(ChapterModel chapter, ChapterState state) {
+    if (state == ChapterState.locked) {
       errorDialogWidget(
-          "Este capítulo no se encuentra disponible todavía. Primero debes haber completado el tema anterior",
+          "Este contenido no se encuentra disponible todavía. Completa la clase anterior para desbloquearlo.",
           context);
       return;
-    } else if (chapter.chapterID == 6 || M[chapter.chapterID + 1]!.activated) {
-      goToChapterInfo(context, chapter);
-      return;
-    } else {
-      M[chapter.chapterID]!.touchCount = M[chapter.chapterID]!.touchCount! + 1;
-
-      if (M[chapter.chapterID]!.touchCount == 2) {
-        M[chapter.chapterID]!.touchCount = 0;
-        setState(() {});
-        goToChapterInfo(context, chapter);
-      }
-      setState(() {});
     }
+    Navigator.pushNamed(context, '/chapter_info', arguments: chapter);
   }
-
-  int isEnabled(int index) {
-    if (M[index]!.activated) {
-      if (index == 6 || M[index + 1]!.activated) {
-        return 0;
-      }
-      if (M[index]!.touchCount == 0) {
-        return 1;
-      } else {
-        return 2;
-      }
-    } else {
-      return 1;
-    }
-  }
-
-  Widget selectStyle(int index) {
-    if (M[index]!.activated) {
-      if (index == 6 || M[index + 1]!.activated) {
-        return Text("#${M[index]!.id}",
-            style:
-                const TextStyle(fontSize: 15, fontFamily: "Times new roman"));
-      }
-      if (M[index]!.touchCount == 0) {
-        return const Icon(
-          Icons.question_mark_outlined,
-          size: 30,
-        );
-      } else {
-        return Text("#${M[index]!.id}",
-            style:
-                const TextStyle(fontSize: 15, fontFamily: "Times new roman"));
-      }
-    } else {
-      return const Icon(
-        Icons.cancel_rounded,
-        size: 30,
-      );
-    }
-  }
-
-  void selectOptions() {}
 
   @override
   Widget build(BuildContext context) {
     ColorScheme colors = Theme.of(context).colorScheme;
-
-    icon_1.activated =
-        Provider.of<ChapterProvider>(context).getChapter(1).activated;
-    icon_2.activated =
-        Provider.of<ChapterProvider>(context).getChapter(2).activated;
-    icon_3.activated =
-        Provider.of<ChapterProvider>(context).getChapter(3).activated;
-    icon_4.activated =
-        Provider.of<ChapterProvider>(context).getChapter(4).activated;
-    icon_5.activated =
-        Provider.of<ChapterProvider>(context).getChapter(5).activated;
-    icon_6.activated =
-        Provider.of<ChapterProvider>(context).getChapter(6).activated;
+    final provider = Provider.of<ChapterProvider>(context);
+    final int total = provider.totalChapters;
+    final int completed = provider.completedCount;
 
     return Scaffold(
-        backgroundColor: colors.surfaceContainerHighest,
-        appBar: AppBar(
-          backgroundColor: colors.onPrimaryFixedVariant,
-          title: const Text(
-            "CONTENIDOS",
-            style: TextStyle(fontSize: 20),
+      backgroundColor: colors.surfaceContainerHighest,
+      appBar: AppBar(
+        backgroundColor: colors.onPrimaryFixedVariant,
+        foregroundColor: colors.onPrimary,
+        title: const Text("CONTENIDOS", style: TextStyle(fontSize: 20)),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            onPressed: () => Navigator.pushNamed(context, '/library'),
+            icon: const Icon(Icons.search_rounded),
+            style: iconButtonStyle(colors),
+            tooltip: "Biblioteca de consulta",
           ),
-          centerTitle: true,
-          actions: [
-            IconButton(
-              onPressed: () => confirmDialogWidget(
-                      "¿Deseas eliminar el progreso actual?", context)
-                  .then(
-                (value) {
-                  if (value) {
-                    Provider.of<ChapterProvider>(context, listen: false)
-                        .cleanProgress();
-                  }
-                },
-              ),
-              icon: const Icon(Icons.clear_outlined),
-              style: iconButtonStyle(colors),
-            )
-          ],
-        ),
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              "assets/images/landing.png",
-              fit: BoxFit.fill,
-            ),
-            Center(
-                widthFactor: (MediaQuery.of(context).size.width * 0.9),
+          IconButton(
+            onPressed: () =>
+                confirmDialogWidget("¿Deseas eliminar el progreso actual?", context)
+                    .then((value) {
+                  if (!value) return;
+                  if (!context.mounted) return;
+                  Provider.of<ChapterProvider>(context, listen: false)
+                      .cleanProgress();
+                }),
+            icon: const Icon(Icons.clear_outlined),
+            style: iconButtonStyle(colors),
+            tooltip: "Reiniciar progreso",
+          )
+        ],
+      ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset("assets/images/landing.png", fit: BoxFit.fill),
+          SafeArea(
+            child: Column(children: [
+              const SizedBox(height: 10),
+              _progressCard(colors, completed, total),
+              const SizedBox(height: 6),
+              Expanded(
                 child: Consumer<ChapterProvider>(
-                    builder: (context, data, child) => Column(children: [
-                          SizedBox(
-                            height: (MediaQuery.of(context).size.height * 0.21),
-                          ),
-                          Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 10),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  buttonIndex(data.getChapter(1), colors),
-                                  buttonIndex(data.getChapter(2), colors),
-                                  buttonIndex(data.getChapter(3), colors),
-                                ],
-                              )),
-                          SizedBox(
-                            height: (MediaQuery.of(context).size.height * 0.15),
-                          ),
-                          Row(
+                  builder: (context, data, child) => ListView(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 4),
+                    children: [
+                      for (final row in _rows(total))
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
-                              buttonIndex(data.getChapter(4), colors),
-                              buttonIndex(data.getChapter(5), colors),
+                              for (final id in row)
+                                _chapterButton(
+                                    colors, data, data.getChapter(id)),
                             ],
                           ),
-                          SizedBox(
-                            height: (MediaQuery.of(context).size.height * 0.15),
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              buttonIndex(data.getChapter(6), colors),
-                            ],
-                          ),
-                        ])))
-          ],
-        ));
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ],
+      ),
+    );
   }
 
-  Widget buttonIndex(ChapterModel chapter, colors) {
-    return IconButton(
-        onPressed: () => addClickCount(chapter),
-        style: iconButtonEnabledStyle(colors, isEnabled(chapter.chapterID)),
-        icon: selectStyle(chapter.chapterID));
+  /// Rows of 3 / 3 / 2 / 2 chapter buttons.
+  List<List<int>> _rows(int total) {
+    final rows = <List<int>>[];
+    for (var i = 1; i <= total; i += 3) {
+      rows.add([
+        for (var j = i; j < i + 3 && j <= total; j++) j
+      ]);
+    }
+    return rows;
+  }
+
+  Widget _progressCard(ColorScheme colors, int completed, int total) {
+    return Card(
+      color: colors.onPrimaryFixedVariant,
+      elevation: 4,
+      shadowColor: colors.tertiary,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Column(children: [
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Text("PROGRESO DEL CURSO",
+                style: TextStyle(
+                    fontSize: 12,
+                    letterSpacing: 1.5,
+                    fontWeight: FontWeight.bold,
+                    color: colors.onPrimary)),
+            Text("$completed / $total",
+                style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: "serif",
+                    color: colors.onPrimary)),
+          ]),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: total == 0 ? 0 : completed / total,
+              minHeight: 8,
+              color: colors.primaryFixed,
+              backgroundColor: colors.primary.withValues(alpha: 0.3),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _chapterButton(
+      ColorScheme colors, ChapterProvider provider, ChapterModel chapter) {
+    final state = provider.stateOf(chapter.chapterID);
+
+    final (Icon icon, Color fill, Color iconColor) = switch (state) {
+      ChapterState.completed => (
+          const Icon(Icons.check_circle_rounded, size: 30),
+          const Color.fromARGB(255, 76, 175, 80),
+          Colors.white
+        ),
+      ChapterState.available => (
+          const Icon(Icons.star_rounded, size: 30),
+          colors.primary,
+          colors.onPrimary
+        ),
+      ChapterState.locked => (
+          const Icon(Icons.lock_outline_rounded, size: 26),
+          const Color.fromARGB(200, 120, 120, 120),
+          const Color.fromARGB(255, 246, 246, 248)
+        ),
+    };
+
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      Container(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: fill,
+          border: Border.all(color: colors.tertiary, width: 1.75),
+          boxShadow: [
+            BoxShadow(
+                color: colors.tertiary.withValues(alpha: 0.5),
+                spreadRadius: 1,
+                blurRadius: 4,
+                offset: const Offset(0, 2)),
+          ],
+        ),
+        child: IconButton(
+          onPressed: () => _openChapter(chapter, state),
+          icon: icon,
+          color: iconColor,
+          iconSize: 30,
+          constraints: const BoxConstraints(minWidth: 60, minHeight: 60),
+          padding: const EdgeInsets.all(14),
+          tooltip: chapter.chapterName,
+        ),
+      ),
+      const SizedBox(height: 4),
+      SizedBox(
+        width: 76,
+        child: Text(
+          "#${chapter.chapterID}",
+          textAlign: TextAlign.center,
+          style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              fontFamily: "serif",
+              color: colors.surfaceContainerHighest),
+        ),
+      ),
+    ]);
   }
 }

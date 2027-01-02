@@ -1,13 +1,17 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 
+import '../models/chapter_model.dart';
 import '../providers/chapter_provider.dart';
+import '../providers/settings_provider.dart';
 import '../services/db_service.dart';
+import '../services/content_service.dart';
 import '../styles/button_style.dart';
 import '../widgets/gradient.dart';
-import '../models/chapter_model.dart';
+import '../widgets/himno_player.dart';
+import '../widgets/section_divider.dart';
+import '../widgets/zoomable_image.dart';
 
 class ChapterInfo extends StatefulWidget {
   const ChapterInfo({super.key});
@@ -20,121 +24,342 @@ class ChapterInfo extends StatefulWidget {
 class _ChapterInfoState extends State<ChapterInfo> {
   ChapterModel chapter = ChapterModel.nullChapter();
   List<String> info = List.empty(growable: true);
+  Map<int, bool> sectionImages = {};
+  bool loading = true;
+  bool speaking = false;
 
-  _updateInfo(ChapterModel chapter, context) async {
-    this.chapter = chapter;
-    var json = await rootBundle
-        .loadString("assets/json/chapter_info_${chapter.chapterID}.json");
-    List<dynamic> chapterInfo = await jsonDecode(json);
-    info.clear();
-    for (var inf in chapterInfo) {
-      info.add(inf['info']);
-    }
+  late FlutterTts _tts;
 
-    setState(() {});
+  @override
+  void initState() {
+    super.initState();
+    _tts = FlutterTts();
+    _tts.setLanguage("es-ES");
+    _tts.setSpeechRate(0.45);
+    _tts.setCompletionHandler(() {
+      if (mounted) setState(() => speaking = false);
+    });
   }
 
-  void goToChapterInfo(context, int idChapter) async {
-    if (idChapter == 0 || idChapter == 7) {
-      return;
-    } else {
-      if (idChapter + 1 != 7) {
-        await Provider.of<ChapterProvider>(context, listen: false)
-            .activateNextChapter(idChapter + 1);
-      }
-
-      Navigator.pushReplacementNamed(context, '/chapter_info',
-          arguments: await DBService.getChapterByID(idChapter));
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final ChapterModel? routeChapter =
+        ModalRoute.of(context)?.settings.arguments as ChapterModel?;
+    final chapter = routeChapter ?? this.chapter;
+    if (chapter.chapterID != this.chapter.chapterID) {
+      this.chapter = chapter;
+      _loadContent();
     }
+  }
+
+  Future<void> _loadContent() async {
+    final info = await ContentService.loadChapterInfo(chapter.chapterID);
+    final Map<int, bool> images = {};
+    for (var i = 0; i < info.length; i++) {
+      images[i] = await ContentService.hasSectionImage(chapter.chapterID, i);
+    }
+    if (mounted) {
+      setState(() {
+        this.info = info;
+        sectionImages = images;
+        loading = false;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _tts.stop();
+    super.dispose();
+  }
+
+  Future<void> _toggleReading() async {
+    if (speaking) {
+      await _tts.stop();
+      setState(() => speaking = false);
+    } else {
+      await _tts.speak(info.join(" \n "));
+      setState(() => speaking = true);
+    }
+  }
+
+  Future<void> goToChapter(int id) async {
+    if (id < 1 || id > 10) return;
+    final chapter = await DBService.getChapterByID(id);
+    if (!mounted) return;
+    Navigator.pushReplacementNamed(context, '/chapter_info', arguments: chapter);
   }
 
   @override
   Widget build(BuildContext context) {
     var colors = Theme.of(context).colorScheme;
-    ChapterModel chapter =
-        ModalRoute.of(context)!.settings.arguments as ChapterModel;
-    _updateInfo(chapter, context);
+    final provider = Provider.of<ChapterProvider>(context);
+    final int id = chapter.chapterID;
+    final bool completed = provider.isCompleted(id);
 
     return Scaffold(
       backgroundColor: colors.surfaceContainerHighest,
       appBar: AppBar(
         backgroundColor: colors.onPrimaryFixedVariant,
         foregroundColor: colors.onPrimary,
-        title: Text("CLASE #${chapter.chapterID}"),
+        title: Text("CLASE #$id"),
         leading: const BackButton(),
         centerTitle: true,
       ),
       body: Stack(children: [
         gradient(colors),
-        ListView.builder(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 25),
-          itemCount: info.length,
-          shrinkWrap: true,
-          itemBuilder: (BuildContext context, int i) {
-            return widgetByIndex(context, i, colors);
-          },
-        ),
+        loading
+            ? const Center(child: CircularProgressIndicator())
+            : GestureDetector(
+                onHorizontalDragEnd: (details) {
+                  final v = details.primaryVelocity ?? 0;
+                  if (v > 300) {
+                    goToChapter(id - 1);
+                  } else if (v < -300 && _canGoNext(provider, id)) {
+                    goToChapter(id + 1);
+                  }
+                },
+                child: Consumer<SettingsProvider>(
+                  builder: (context, settings, child) => ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+                    children: [
+                      _heroCard(colors),
+                      _readingToolbar(context, colors, settings),
+                      const SizedBox(height: 4),
+                      ..._sections(colors, settings),
+                      if (id == 2) ...[
+                        sectionDivider(colors),
+                        const HimnoPlayer(),
+                      ],
+                      sectionDivider(colors),
+                      _evaluationCard(context, colors, provider, completed),
+                      const SizedBox(height: 10),
+                      _navBar(context, colors, provider, id, completed),
+                    ],
+                  ),
+                ),
+              ),
       ]),
     );
   }
 
-  Widget widgetByIndex(BuildContext context, int i, colors) {
-    if (i == info.length - 1) {
-      return Column(
-        children: [
-          widgetCard(context, i, colors),
-          buttonsBar(context, chapter.chapterID, colors)
-        ],
+  bool _canGoNext(ChapterProvider provider, int id) =>
+      id < provider.totalChapters && provider.isUnlocked(id + 1);
+
+  Widget _heroCard(ColorScheme colors) {
+    return Card(
+      color: colors.onPrimaryFixedVariant,
+      elevation: 4,
+      shadowColor: colors.tertiary,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Column(children: [
+          Text("CLASE ${chapter.chapterID}",
+              style: TextStyle(
+                  fontSize: 12,
+                  letterSpacing: 2,
+                  color: colors.onPrimary)),
+          const SizedBox(height: 6),
+          Text(chapter.chapterName,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: 22,
+                  fontFamily: "serif",
+                  fontWeight: FontWeight.bold,
+                  height: 1.2,
+                  color: colors.onPrimary)),
+          const SizedBox(height: 6),
+          Text(
+              speaking
+                  ? "Lectura en voz alta activada"
+                  : "${info.length} secciones · desliza para navegar",
+              style: TextStyle(fontSize: 12, color: colors.onPrimary)),
+        ]),
+      ),
+    );
+  }
+
+  Widget _readingToolbar(
+      BuildContext context, ColorScheme colors, SettingsProvider settings) {
+    return Card(
+      color: colors.onPrimaryFixedVariant,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+          IconButton(
+              onPressed: () => settings.changeFontScale(-0.1),
+              icon: const Icon(Icons.text_decrease),
+              tooltip: "Reducir texto"),
+          Text("${(settings.fontScale * 100).round()}%",
+              style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: colors.onPrimary)),
+          IconButton(
+              onPressed: () => settings.changeFontScale(0.1),
+              icon: const Icon(Icons.text_increase),
+              tooltip: "Aumentar texto"),
+          IconButton(
+              onPressed: _toggleReading,
+              icon: Icon(speaking ? Icons.stop_circle : Icons.record_voice_over),
+              tooltip: speaking ? "Detener lectura" : "Leer en voz alta"),
+          IconButton(
+              onPressed: () => settings.toggleHighContrast(),
+              icon: Icon(
+                  settings.highContrast ? Icons.contrast : Icons.contrast),
+              tooltip: "Alto contraste"),
+        ]),
+      ),
+    );
+  }
+
+  List<Widget> _sections(ColorScheme colors, SettingsProvider settings) {
+    final List<Widget> out = [];
+    for (var i = 0; i < info.length; i++) {
+      out.add(sectionDivider(colors));
+      out.add(Padding(
+        padding: const EdgeInsets.only(left: 4, bottom: 6),
+        child: Row(children: [
+          Container(
+            padding: const EdgeInsets.all(5),
+            decoration: BoxDecoration(
+                color: colors.primaryFixed,
+                borderRadius: BorderRadius.circular(20)),
+            child: Text("${i + 1}",
+                style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: colors.onPrimary)),
+          ),
+          const SizedBox(width: 8),
+          Text("Sección ${i + 1} de ${info.length}",
+              style: TextStyle(
+                  fontSize: 12,
+                  letterSpacing: 1,
+                  fontWeight: FontWeight.w600,
+                  color: colors.primaryFixed)),
+        ]),
+      ));
+      if (sectionImages[i] ?? false) {
+        out.add(zoomableImage(
+            "assets/images/info_${chapter.chapterID}_${i + 1}.png", colors));
+      }
+      out.add(_textCard(colors, info[i], settings.fontScale));
+    }
+    return out;
+  }
+
+  Widget _textCard(ColorScheme colors, String text, double fontScale) {
+    if (text.isEmpty) return const SizedBox.shrink();
+    return Card(
+      color: const Color.fromARGB(0, 0, 0, 0),
+      shape: RoundedRectangleBorder(
+          side: BorderSide(color: colors.tertiary, width: 1.75),
+          borderRadius: BorderRadius.circular(5)),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Text(text,
+            softWrap: true,
+            textAlign: TextAlign.justify,
+            style: TextStyle(
+                fontSize: 14 * fontScale,
+                height: 1.45,
+                color: colors.surfaceContainerHighest)),
+      ),
+    );
+  }
+
+  Widget _evaluationCard(BuildContext context, ColorScheme colors,
+      ChapterProvider provider, bool completed) {
+    final int id = chapter.chapterID;
+    final result = provider.quizResults[id];
+    final bool hasNext = id < provider.totalChapters;
+
+    return Card(
+      color: colors.onPrimaryFixedVariant,
+      elevation: 3,
+      shadowColor: colors.tertiary,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(children: [
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(completed ? Icons.verified_rounded : Icons.quiz_rounded,
+                size: 30, color: colors.onPrimary),
+            const SizedBox(width: 8),
+            Text(completed ? "CLASE COMPLETADA" : "EVALUACIÓN",
+                style: TextStyle(
+                    fontSize: 15,
+                    fontFamily: "serif",
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                    color: colors.onPrimary)),
+          ]),
+          const SizedBox(height: 6),
+          Text(
+              completed
+                  ? "Puntaje: ${result?.score ?? 0} de 5${
+                      hasNext ? " · La Clase ${id + 1} está desbloqueada" : ""}"
+                  : "Cuestionario de 5 preguntas. Aprueba con 3 para ${
+                      hasNext ? "desbloquear la Clase ${id + 1}" : "completar el curso"}.",
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: colors.onPrimary)),
+          const SizedBox(height: 10),
+          TextButton(
+            onPressed: () => Navigator.pushReplacementNamed(context, '/quiz',
+                arguments: id),
+            style: buttonStyle(colors),
+            child: Text(completed ? "REPASAR" : "COMENZAR"),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _navBar(BuildContext context, ColorScheme colors,
+      ChapterProvider provider, int id, bool completed) {
+    final bool hasNext = id < provider.totalChapters;
+    final bool canNext = _canGoNext(provider, id);
+
+    Widget next;
+    if (hasNext) {
+      next = Tooltip(
+        message: canNext
+            ? "Clase ${id + 1}"
+            : "Aprueba el cuestionario para desbloquear la Clase ${id + 1}",
+        child: IconButton(
+          onPressed: canNext ? () => goToChapter(id + 1) : null,
+          icon: const Icon(Icons.arrow_circle_right_outlined),
+          iconSize: 40,
+          style: iconButtonStyle(colors),
+        ),
       );
     } else {
-      return widgetCard(context, i, colors);
+      next = TextButton.icon(
+        onPressed: completed
+            ? () => Navigator.of(context)
+                .pushNamedAndRemoveUntil('/contextual_map', (r) => false)
+            : null,
+        style: buttonStyle(colors),
+        icon: const Icon(Icons.flag_rounded, size: 16),
+        label: const Text("TERMINAR"),
+      );
     }
-  }
 
-  Widget buttonsBar(context, i, colors) {
-    return Padding(
-        padding: const EdgeInsets.only(top: 2.5),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            IconButton(
-                onPressed: () => goToChapterInfo(context, i - 1),
-                icon: const Icon(Icons.arrow_circle_left_outlined),
-                iconSize: 40,
-                style: iconButtonStyle(colors)),
-            IconButton(
-                onPressed: () => goToChapterInfo(context, i + 1),
-                icon: const Icon(Icons.arrow_circle_right_outlined),
-                iconSize: 40,
-                style: iconButtonStyle(colors))
-          ],
-        ));
-  }
-
-  Widget widgetCard(BuildContext context, int i, colors) {
-    return Card(
-        semanticContainer: true,
-        margin: const EdgeInsets.symmetric(vertical: 2),
-        color: const Color.fromARGB(0, 0, 0, 0),
-        shape: RoundedRectangleBorder(
-            side:
-                BorderSide(strokeAlign: 1, color: colors.tertiary, width: 1.75),
-            borderRadius: BorderRadius.circular(5)),
-        child: Column(
-          children: [
-            SizedBox(height: MediaQuery.of(context).size.height / 100),
-            Image.asset("assets/images/info_${chapter.chapterID}_${i + 1}.png"),
-            SizedBox(height: MediaQuery.of(context).size.height / 100),
-            Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                child: Text(info[i],
-                    softWrap: true,
-                    textAlign: TextAlign.justify,
-                    style: TextStyle(
-                        fontSize: 14,
-                        color: colors.surfaceContainerHighest,
-                        textBaseline: TextBaseline.alphabetic)))
-          ],
-        ));
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        IconButton(
+          onPressed: id > 1 ? () => goToChapter(id - 1) : null,
+          icon: const Icon(Icons.arrow_circle_left_outlined),
+          iconSize: 40,
+          style: iconButtonStyle(colors),
+        ),
+        next,
+      ],
+    );
   }
 }
