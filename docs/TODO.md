@@ -17,6 +17,41 @@ prioritized. Ordered by priority.
 - [x] Documentación canónica en `docs/` y guía para agentes en `AGENTS.md`.
 - [x] Toolchain de Android actualizado (Gradle 9.7.1, AGP 9.1.0, Kotlin 2.2.20) — APK v1.7.7
       reconstruido e instalado en Android 14 (SM A245M, dic 2026).
+- [x] Contenido de los 6 capítulos enriquecido y corregido con fuentes EcuRed/Wikipedia
+      (ene 2027): corrección de orquestador del Himno (Muñoz Cedeño), fecha del decreto
+      del Escudo (24/4/1906), familia botánica de la flor mariposa, datos sin fuente de la
+      palma real eliminados, y tercer bloque de la bandera (datos de la enseña) completado.
+
+## Backlog — propuestas UI/UX y de contenido (ene 2027, pendientes de aprobación)
+
+**Mejoras de UI/UX y funcionalidad:**
+
+1. **Progreso visible en el mapa de contenidos** — contador "3/6 clases completadas" y
+   estados visuales claros por clase: ✓ verde (completada), azul (disponible), gris con
+   candado (bloqueada). Hoy los colores verde/rojo/azul del `iconButtonEnabledStyle` no
+   comunican el estado de un vistazo.
+2. **Cuestionarios por capítulo** — 3-5 preguntas al final de cada clase; aprobar
+   desbloquea la siguiente (sustituye el "dos toques" del `touchCount`). Puntaje en
+   SQLite (tabla nueva). Convierte el curso en evaluación real.
+3. **Modo lectura accesible** — control de tamaño de fuente (A−/A+), lectura en voz alta
+   opcional (`flutter_tts`), swipe lateral entre secciones y alto contraste. Ataca el punto
+   de accesibilidad de `MISSING_ELEMENTS.md`.
+4. **Galería multimedia ampliada** — más imágenes por capítulo con zoom
+   (`InteractiveViewer`), audio del Himno con letra (los wav/mp3 ya existen en
+   `informacion/`), y los vídeos del Himno como secciones audiovisuales.
+5. **Biblioteca de consulta** — modo de acceso libre a las clases ya completadas con
+   búsqueda de términos, para usar la app como material de referencia en el aula.
+
+**Nuevos elementos de contenido:**
+
+6. **Ficha técnica por símbolo** — widget estructurado (nombre científico, autor, año,
+   fecha de adopción) en vez de texto corrido.
+7. **"¿Sabías que…?"** — curiosidades por capítulo (p. ej. la estrella apuntaba a la
+   derecha al principio; el tocororo muere en cautiverio).
+8. **Cronología interactiva** — línea de tiempo 1849→1867→1868→1869→1902→1906→1936→2019.
+9. **Glosario** — vexilología, heráldica, adarga, gorro frigio, mambí, Te Deum…
+10. **Anexo Ley n.º 128/2019** — el texto íntegro (el PDF ya está en `informacion/`)
+    como sección consultable.
 
 ## Pending (by priority)
 
