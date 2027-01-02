@@ -5,8 +5,9 @@ Reviewed alongside [`TODO.md`](TODO.md) when finishing work.
 
 ## High
 
-1. **No automated tests** — no `test/` directory. `ChapterService`/`ChapterModel` logic
-   (the `activated` inversion, sequential unlock) is non-trivial and untested. Add unit tests.
+1. **Test coverage is thin** — `test/quiz_service_test.dart` covers the quiz SQL layer, but
+   there are no widget or provider tests (sequential unlock, `activated` inversion, the
+   pass-gated navigation flow). Add widget tests for the map states and quiz flow.
 2. **`activated` inversion is confusing** — `activated == 0` means unlocked, `1` locked.
    Works, but is a footgun. Needs either documented reasoning or a migration with a
    version bump on the DB.
@@ -28,7 +29,9 @@ Reviewed alongside [`TODO.md`](TODO.md) when finishing work.
 
 ## Low
 
-7. **Accessibility** — no semantic labels/contrast audit; many fixed `MediaQuery` sizes.
+7. **Accessibility — partially addressed** — font scale, TTS and high-contrast mode landed
+   in v1.8.0 (`SettingsProvider`); still missing semantic labels audit and fixed
+   `MediaQuery` sizes in the map.
 8. **Content management** — chapter text/images are baked into assets; editing needs a rebuild.
 9. **CI** — no pipeline running `flutter analyze` / `flutter test` / build on push.
 10. **App metadata** — `applicationId` still `com.example.educative_software` (default template).

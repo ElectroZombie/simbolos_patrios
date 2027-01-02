@@ -21,26 +21,16 @@ prioritized. Ordered by priority.
       (ene 2027): corrección de orquestador del Himno (Muñoz Cedeño), fecha del decreto
       del Escudo (24/4/1906), familia botánica de la flor mariposa, datos sin fuente de la
       palma real eliminados, y tercer bloque de la bandera (datos de la enseña) completado.
+- [x] Curso ampliado a **10 clases**: La Bandera de La Demajagua, El Machete Mambí,
+      José Martí el Apóstol y Carlos Manuel de Céspedes, Padre de la Patria — textos y
+      cuestionarios nuevos (v1.8.0).
+- [x] Mejoras UI/UX implementadas (v1.8.0): progreso visible en el mapa + estados de
+      clase, cuestionarios de 5 preguntas que desbloquean (aprueba con 3), modo lectura
+      (fuente A−/A+, lectura en voz alta, swipe, alto contraste), audio del Himno con
+      reproductor, biblioteca de búsqueda, y rediseño de la pantalla de capítulo con
+      secciones numeradas, separadores y tarjetas.
 
-## Backlog — propuestas UI/UX y de contenido (ene 2027, pendientes de aprobación)
-
-**Mejoras de UI/UX y funcionalidad:**
-
-1. **Progreso visible en el mapa de contenidos** — contador "3/6 clases completadas" y
-   estados visuales claros por clase: ✓ verde (completada), azul (disponible), gris con
-   candado (bloqueada). Hoy los colores verde/rojo/azul del `iconButtonEnabledStyle` no
-   comunican el estado de un vistazo.
-2. **Cuestionarios por capítulo** — 3-5 preguntas al final de cada clase; aprobar
-   desbloquea la siguiente (sustituye el "dos toques" del `touchCount`). Puntaje en
-   SQLite (tabla nueva). Convierte el curso en evaluación real.
-3. **Modo lectura accesible** — control de tamaño de fuente (A−/A+), lectura en voz alta
-   opcional (`flutter_tts`), swipe lateral entre secciones y alto contraste. Ataca el punto
-   de accesibilidad de `MISSING_ELEMENTS.md`.
-4. **Galería multimedia ampliada** — más imágenes por capítulo con zoom
-   (`InteractiveViewer`), audio del Himno con letra (los wav/mp3 ya existen en
-   `informacion/`), y los vídeos del Himno como secciones audiovisuales.
-5. **Biblioteca de consulta** — modo de acceso libre a las clases ya completadas con
-   búsqueda de términos, para usar la app como material de referencia en el aula.
+## Backlog — propuestas de contenido (pendientes de aprobación)
 
 **Nuevos elementos de contenido:**
 

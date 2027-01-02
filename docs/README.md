@@ -1,8 +1,9 @@
 # Símbolos Nacionales — Developer README
 
-**Símbolos Nacionales** (`simbolos_nacionales_ult`, v1.7.7) is a Flutter mobile app to
+**Símbolos Nacionales** (`simbolos_nacionales_ult`, v1.8.0) is a Flutter mobile app to
 learn and study Cuba's national symbols and patriotic attributes, structured as a linear
-6-chapter course with locally persisted progress.
+**10-chapter course** with locally persisted progress, end-of-chapter quizzes, a
+searchable reference library and an accessible reading mode.
 
 This is the developer entry point. For end-user guidance see
 [`GUIDELINES.md`](GUIDELINES.md); for AI-agent onboarding see the root
@@ -53,12 +54,12 @@ On first launch the app seeds the 6 chapters into the local database.
 ## Test
 
 ```bash
-flutter test                   # no tests exist yet — add under test/
-flutter analyze                # static analysis (flutter_lints)
+flutter test                   # unit tests (test/quiz_service_test.dart — SQLite FFI in-memory)
+flutter analyze                # static analysis (flutter_lints) — keep it at "No issues found!"
 ```
 
-There is currently **no** `test/` directory. Adding the first widget/unit test is a
-tracked item in [`MISSING_ELEMENTS.md`](MISSING_ELEMENTS.md).
+Widget/provider tests (map states, quiz navigation) are still missing — see
+[`MISSING_ELEMENTS.md`](MISSING_ELEMENTS.md).
 
 ## Build
 
@@ -74,18 +75,20 @@ debug key by default (see `android/app/build.gradle`).
 
 ```
 lib/
-├── main.dart          # entry point, DB init, MaterialApp + named routes, ChapterProvider
-├── views/             # screens (LandingView, ContextualMap, ChapterInfo)
-├── providers/         # ChapterProvider, LanguageProvider
-├── services/          # DBService, ChapterService
-├── models/            # ChapterModel
+├── main.dart          # entry point, idempotent DB seed, theme (+high contrast), named routes
+├── views/             # LandingView, ContextualMap, ChapterInfo, QuizView, LibraryView
+├── providers/         # ChapterProvider, SettingsProvider, LanguageProvider
+├── services/          # DBService, ChapterService, QuizService, ContentService
+├── models/            # ChapterModel, QuizQuestion, QuizResult
 ├── structs/           # ContextualIcon, InfoSheetData
-├── styles/            # button_style.dart
-├── widgets/           # gradient, info_sheet, confirmDialogWidget, errorDialogWidget
-└── utils/             # enum_types.dart, tuple.dart
+├── styles/            # button_style.dart (incl. quizOptionStyle)
+├── widgets/           # gradient, info_sheet, section_divider, zoomable_image, himno_player, dialogs
+└── utils/             # enum_types.dart (incl. ChapterState), tuple.dart
+test/                  # quiz_service_test.dart (first automated test of the project)
 assets/
 ├── images/            # UI + chapter images (info_<id>_<n>.png)
-└── json/              # chapter_info_<id>.json (chapter text)
+├── json/              # chapter_info_<id>.json + quiz_<id>.json (10 chapters)
+└── audio/             # himno.mp3 (recorded Himno Nacional)
 android/               # Android platform project
 linux/                 # Linux desktop runner
 informacion/          # source multimedia material (git-ignored, not shipped)

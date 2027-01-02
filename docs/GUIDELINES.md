@@ -28,14 +28,23 @@ flutter run -d linux
 1. **Pantalla de inicio** — muestra el logo y el botón **COMENZAR**. Pulsa el icono
    ⓘ de la barra superior para ver la información de la app (autor, versión,
    especificaciones) y cambiar el idioma de ese panel entre **EN** y **ES**.
-2. **Contenidos** — mapa con las 6 clases. Las clases disponibles se resaltan; las
-   bloqueadas aparecen atenuadas.
+2. **Contenidos** — mapa con las **10 clases** y una barra de progreso ("X / 10").
+   Cada clase tiene un estado claro: ✓ verde (completada), estrella azul (disponible),
+   candado gris (bloqueada).
    - La **clase 1** está disponible desde el inicio.
-   - Para entrar a una clase nueva que aún no esté "revisada" debes tocarla **dos veces**
-     (confirmación). Las ya desbloqueadas se abren con un toque.
-   - El icono 🗑 de la barra superior borra el progreso (pide confirmación).
-3. **Clase** — muestra el texto y las imágenes de la clase. Usa las flechas ◀ ▶ de abajo
-   para avanzar o retroceder. Al avanzar se desbloquea la clase siguiente.
+   - Para desbloquear la siguiente clase debes **aprobar su cuestionario** (ver abajo).
+   - El icono 🔍 de la barra superior abre la **Biblioteca** (búsqueda de términos en
+     todos los textos); el 🗑 reinicia el progreso (pide confirmación).
+3. **Clase** — pantalla rediseñada con **secciones numeradas** y separadores. Usa las
+   flechas ◀ ▶ o desliza el dedo de un lado a otro para navegar.
+4. **Evaluación** — al final de cada clase hay un **cuestionario de 5 preguntas**; aprueba
+   con **3 aciertos** para desbloquear la siguiente. Puedes reintentar las veces que
+   quieras y repasar el completado en cualquier momento.
+5. **Modo lectura** — en la barra de la clase: `A− / A+` cambia el tamaño del texto,
+   el altavoz lo **lee en voz alta** (voz en español), y el icono de contraste activa
+   **alto contraste** (letra oscura sobre blanco, para aulas luminosas).
+6. **Himno** — en la Clase 2 puedes **escuchar el Himno Nacional de Cuba**
+   (Coro Nacional de Cuba) con su letra oficial.
 
 ## Funciones
 
@@ -54,7 +63,7 @@ sí elimina el progreso.
 En **Contenidos**, pulsa el icono 🗑 y confirma.
 
 **¿Por qué no puedo entrar a una clase?**
-Primero debes completar/desbloquear la clase anterior.
+Aprobar el cuestionario de la clase anterior la desbloquea (3 de 5 aciertos).
 
 **La app no abre o se cierra.**
 Reinstala la app, reinicia el dispositivo y asegúrate de tener una versión de Android

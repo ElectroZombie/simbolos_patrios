@@ -15,7 +15,10 @@ views/  ──reads/writes──▶  providers/  ──calls──▶  services/
   `Consumer`, call provider methods, navigate.
 - **providers/** — `ChangeNotifier`s holding UI state.
 - **services/** — `DBService` (lifecycle: open DB, seed, query) delegates SQL to
-  `ChapterService` (statements against the `chapter` table).
+  `ChapterService` (`chapter` table) and `QuizService` (`quiz_result` table).
+  `ContentService` reads bundled JSON (chapter texts, quizzes). Audio (`audioplayers`) and
+  TTS (`flutter_tts`) glue lives in the `HimnoPlayer` widget and the `ChapterInfo` State —
+  pure platform glue, no business logic.
 - **models/** — plain data (`ChapterModel`) with `toMap()`.
 - **structs/** — lightweight value objects (`ContextualIcon`, `InfoSheetData`).
 - **styles/**, **widgets/**, **utils/** — cross-cutting helpers (see below).
@@ -34,7 +37,8 @@ views/  ──reads/writes──▶  providers/  ──calls──▶  services/
 
 | Provider | Scope | Responsibility |
 |---|---|---|
-| `ChapterProvider` | App-wide (root of `MaterialApp`) | Loads chapters from DB into `chapters[]`; `activateNextChapter`, `cleanProgress`, `loadChapters`, `setValues`. |
+| `ChapterProvider` | App-wide (root of `MaterialApp`) | Loads the 10 chapters + quiz results; `stateOf(id)` → `ChapterState.completed/available/locked`; `markQuizPassed` records the score and unlocks the next chapter; `cleanProgress` resets both tables. |
+| `SettingsProvider` | App-wide | Reading preferences — `fontScale` (0.9–1.5, persisted), `highContrast` (persisted). Drives chapter text size and the `MaterialApp` theme. |
 | `LanguageProvider` | Scoped inside the info bottom sheet | Toggles `LanguageEnum.en` ↔ `es` for that sheet only. |
 
 Note: `ChapterProvider.chapters` starts with one placeholder `nullChapter()` and appends
@@ -49,18 +53,26 @@ Named routes declared in `main.dart`:
 | `/` | `LandingView` | — |
 | `/contextual_map` | `ContextualMap` | — |
 | `/chapter_info` | `ChapterInfo` | `ChapterModel` (via `settings.arguments`) |
+| `/quiz` | `QuizView` | `int` chapter id |
+| `/library` | `LibraryView` | — |
 
-`ChapterInfo` reloads its data each build from `ModalRoute.of(context).settings.arguments`
-and decodes `assets/json/chapter_info_<id>.json`.
+`ChapterInfo` loads its content in `didChangeDependencies` (route args → `ContentService`),
+fixing the previous setState-during-build pattern.
 
 ## Data layer
 
-- **Table** `chapter (id_chapter INTEGER PK, name_chapter TEXT, activated BOOLEAN)`.
+- **Tables**:
+  - `chapter (id_chapter INTEGER PK, name_chapter TEXT, activated BOOLEAN)` — course chapters.
+  - `quiz_result (id_chapter INTEGER PK, passed INTEGER, score INTEGER, attempts INTEGER)` — quiz outcomes.
 - **Inversion**: `activated == 0` ⇒ unlocked (`true`), `activated == 1` ⇒ locked (`false`).
   Kept for compatibility with existing databases; do not "fix" silently (see `MISSING_ELEMENTS.md`).
-- **DB file**: Android → `route.db`; other platforms → `testdb.db`.
-- **Seeding**: `initializeDB()` inserts 6 chapters (class 1 activated) when the table is empty.
-- **Unlock logic**: `updateChapter` sets `activated = 0`; `cleanProgress` re-locks chapters 2..6.
+- **DB file**: Android → `route.db`; other platforms → `testdb.db`. `quiz_result` is created with
+  `CREATE TABLE IF NOT EXISTS` on every open — an idempotent schema upgrade with no `onUpgrade` needed.
+- **Seeding (idempotent)**: `initializeDB()` runs `INSERT OR IGNORE` for the 10 chapter names on every
+  launch — new chapters appear in old installs, and existing rows/progress are never touched.
+- **Unlock logic**: passing a quiz (score ≥ `kQuizPassScore` = 3 of 5) marks the chapter completed
+  and sets `activated = 0` on the next chapter row; `cleanProgress` re-locks 2..10 and deletes all
+  quiz results.
 
 ## Content assets
 

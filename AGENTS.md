@@ -37,30 +37,32 @@ Full version/build matrix: [`docs/README.md`](docs/README.md).
 
 ```
 lib/
-├── main.dart                 # entry, DB init, MaterialApp + routes, top-level ChapterProvider
-├── views/                    # screens: LandingView, ContextualMap, ChapterInfo
-├── providers/                # ChapterProvider (course progress), LanguageProvider (info sheet EN/ES)
-├── services/                 # DBService (open/seed/query), ChapterService (SQL against `chapter`)
-├── models/                   # ChapterModel
+├── main.dart                 # entry, idempotent DB seed (10 chapters), theme (+high contrast), routes
+├── views/                    # LandingView, ContextualMap (progress + 10 chapters), ChapterInfo (sections),
+│                             # QuizView, LibraryView (search)
+├── providers/                # ChapterProvider (10-chapter course + quiz results), SettingsProvider
+│                             # (font scale, high contrast, persisted), LanguageProvider (info sheet EN/ES)
+├── services/                 # DBService, ChapterService, QuizService (SQL), ContentService (assets)
+├── models/                   # ChapterModel, QuizQuestion/QuizResult
 ├── structs/                  # ContextualIcon, InfoSheetData
-├── styles/                   # buttonStyle / iconButtonStyle / iconButtonEnabledStyle / dialogButtonStyle
-├── widgets/                  # gradient, info_sheet, confirmDialogWidget, errorDialogWidget
-└── utils/                    # enums, Tuple
+├── styles/                   # button styles incl. quizOptionStyle
+├── widgets/                  # gradient, info_sheet, section_divider, zoomable_image, himno_player, dialogs
+└── utils/                    # enums (incl. ChapterState), Tuple
 ```
 
-- **Routes** (named, in `main.dart`): `/` → `LandingView`, `/contextual_map` → `ContextualMap`, `/chapter_info` → `ChapterInfo`.
-- **Progress model**: `chapter(id_chapter, name_chapter, activated)`. Note the inversion — `activated == 0` means **unlocked/true**, `activated == 1` means **locked/false** (`ChapterService.getChapters`).
-- **DB files**: Android → `route.db`; other platforms → `testdb.db`. `initializeDB()` seeds 6 chapters when the table is empty.
-- **Chapter content**: text from `assets/json/chapter_info_<id>.json`, images from `assets/images/info_<id>_<n>.png`.
+- **Routes**: `/`, `/contextual_map`, `/chapter_info`, `/quiz`, `/library`.
+- **Progress model**: `chapter(id_chapter, name_chapter, activated)` — `activated == 0` means **unlocked** (historical inversion, kept for compatibility). `quiz_result(id_chapter, passed, score, attempts)` — passing the quiz (≥ 3/5) completes a chapter and unlocks the next. `initializeDB()` is **idempotent**: `INSERT OR IGNORE` adds new chapters to old installs without touching progress.
+- **DB files**: Android → `route.db`; other platforms → `testdb.db`.
+- **Chapter content**: text `assets/json/chapter_info_<id>.json`, quiz `assets/json/quiz_<id>.json`, images `assets/images/info_<id>_<n>.png` (optional — chapters 7-10 are text-only), himno audio `assets/audio/himno.mp3`.
 
 ## Commands
 
 ```bash
 flutter pub get                 # install deps
 flutter analyze                 # lint (flutter_lints)
-flutter test                    # tests (none yet — see docs/MISSING_ELEMENTS.md)
+flutter test                    # unit tests (test/quiz_service_test.dart — SQLite FFI in-memory)
 flutter run                     # run on attached device/emulator
-flutter build apk --debug       # debug APK
+flutter build apk --debug       # debug APK (needs GRADLE_OPTS=-Djava.net.preferIPv4Stack=true on this PC)
 flutter build apk --release     # release APK (see BUILD_ANDROID.md for this PC's Gradle/AGP/Kotlin)
 ```
 
