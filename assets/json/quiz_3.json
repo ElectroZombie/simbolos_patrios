@@ -1,0 +1,7 @@
+[
+    {"question": "¿Quién creó el Escudo de la Palma Real en 1849?", "options": ["Narciso López", "Tomás Estrada Palma", "Miguel Teurbe Tolón", "Cirilo Villaverde"], "answer": 2},
+    {"question": "¿Qué representa la llave del escudo?", "options": ["La entrada del Golfo de México", "La unión de los cubanos", "La victoria", "La paz"], "answer": 0},
+    {"question": "¿Qué elemento corona el haz de varas del escudo?", "options": ["Una corona real", "Un sol naciente", "Una palma real", "Un gorro frigio rojo con una estrella"], "answer": 3},
+    {"question": "¿Qué representan las ramas de encina y laurel?", "options": ["La fuerza y la unión", "La paz y la victoria", "La fe y la esperanza", "La guerra y la paz"], "answer": 1},
+    {"question": "¿Qué se yergue en el cuartel inferior derecho del escudo?", "options": ["Dos montañas", "El sol", "Una palma real", "Un barco"], "answer": 2}
+]

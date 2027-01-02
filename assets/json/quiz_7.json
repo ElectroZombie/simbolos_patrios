@@ -1,0 +1,7 @@
+[
+    {"question": "¿Quién enarboló la Bandera de La Demajagua el 10 de octubre de 1868?", "options": ["Narciso López", "Carlos Manuel de Céspedes", "Máximo Gómez", "José Martí"], "answer": 1},
+    {"question": "¿Quién cosió la Bandera de La Demajagua?", "options": ["Emilia Teurbe Tolón", "Ana de Quesada", "Candelaria Acosta (Cambula)", "La esposa de Céspedes"], "answer": 2},
+    {"question": "¿Dónde se conserva hoy la Bandera de La Demajagua?", "options": ["En el Museo Nacional de la Música", "En el Palacio de los Capitanes Generales", "En El Morro", "En la Cámara de Representantes"], "answer": 1},
+    {"question": "¿Qué dos banderas presiden las sesiones de la Asamblea Nacional?", "options": ["La de la Estrella Solitaria y la de La Demajagua", "Solo la Estrella Solitaria", "La Demajagua y el Escudo", "Tres banderas: Solitaria, Demajagua y mambisa"], "answer": 0},
+    {"question": "¿Qué casualidad histórica marcó el regreso de la bandera a La Habana?", "options": ["Llegó el mismo día en que se arrió la bandera española", "Llegó el día del Grito de Yara", "Llegó el día que se compuso el Himno", "Llegó el 20 de mayo de 1902"], "answer": 0}
+]

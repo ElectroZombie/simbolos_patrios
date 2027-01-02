@@ -1,0 +1,7 @@
+[
+    {"question": "¿A quién se le llamaba El Generalísimo?", "options": ["Antonio Maceo", "José Martí", "Máximo Gómez", "Carlos Manuel de Céspedes"], "answer": 2},
+    {"question": "¿Qué arma se convirtió en símbolo del combatiente mambí?", "options": ["El fusil", "El machete", "La lanza", "El sable"], "answer": 1},
+    {"question": "¿De qué país era originario Máximo Gómez?", "options": ["De Cuba", "De Venezuela", "De España", "De la República Dominicana"], "answer": 3},
+    {"question": "¿Qué institución otorga la Réplica del Machete Mambí?", "options": ["El Ministerio de las Fuerzas Armadas Revolucionarias", "El Ministerio de Educación", "La Asamblea Nacional", "La Universidad de La Habana"], "answer": 0},
+    {"question": "¿Desde qué año se entrega la Réplica del Machete Mambí y en qué fecha?", "options": ["Desde 1868, cada 10 de octubre", "Desde 1959, cada 1 de enero", "Desde 1986, cada 16 de abril", "Desde 1902, cada 20 de mayo"], "answer": 2}
+]

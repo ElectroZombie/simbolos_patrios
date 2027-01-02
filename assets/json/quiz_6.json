@@ -1,0 +1,7 @@
+[
+    {"question": "¿Cuál es el nombre científico de la palma real?", "options": ["Hedychium coronarium", "Areca catechu", "Roystonea regia", "Oreodoxa regia"], "answer": 2},
+    {"question": "¿Qué altura alcanza habitualmente la palma real?", "options": ["Unos 25 metros", "Unos 5 metros", "Unos 60 metros", "Unos 100 metros"], "answer": 0},
+    {"question": "¿Qué uso tiene el palmiche, el fruto de la palma real?", "options": ["Se muele para café", "Alimenta a los cerdos y de él se obtiene aceite", "Se usa como tabaco", "Se come como cogollo tierno"], "answer": 1},
+    {"question": "¿En qué símbolo patrio aparece la palma real?", "options": ["En el Himno de Bayamo", "En el triángulo de la Bandera", "En el Escudo Nacional", "En ninguno"], "answer": 2},
+    {"question": "¿Cuál de estos NO es un motivo por el que la palma real es el Árbol Nacional?", "options": ["Su belleza", "Su utilidad", "Su abundancia en la Isla", "Su fragancia"], "answer": 3}
+]

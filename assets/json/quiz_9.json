@@ -1,0 +1,7 @@
+[
+    {"question": "¿Dónde nació José Martí?", "options": ["En Bayamo", "En La Habana", "En Santiago de Cuba", "En Dos Ríos"], "answer": 1},
+    {"question": "¿Qué partido fundó Martí en 1892?", "options": ["El Partido Autonomista", "El Partido Comunista", "El Partido Revolucionario Cubano", "El Partido Liberal"], "answer": 2},
+    {"question": "¿Dónde y cuándo murió Martí?", "options": ["En combate en Dos Ríos, el 19 de mayo de 1895", "En el exilio en Nueva York", "En La Habana, en 1898", "En Bayamo, en 1868"], "answer": 0},
+    {"question": "¿En qué periódico publicó Martí la versión del Himno Nacional?", "options": ["En El Cubano Libre", "En Granma", "En Patria", "En La Verdad"], "answer": 2},
+    {"question": "¿Cómo se conoce a José Martí en la tradición cubana?", "options": ["El Titán de Bronce", "El Apóstol y Héroe Nacional", "El Padre de la Patria", "El Generalísimo"], "answer": 1}
+]

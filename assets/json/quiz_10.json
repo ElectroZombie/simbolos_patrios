@@ -1,0 +1,7 @@
+[
+    {"question": "¿En qué ingenio se alzó Céspedes el 10 de octubre de 1868?", "options": ["En La Bayamesa", "En San Lorenzo", "En La Demajagua", "En Santa Isabel"], "answer": 2},
+    {"question": "¿Qué proclamó Céspedes además de la independencia de Cuba?", "options": ["La anexión a los Estados Unidos", "La libertad de sus esclavos", "La paz con España", "Una reforma colonial"], "answer": 1},
+    {"question": "¿De qué es llamado Padre Carlos Manuel de Céspedes?", "options": ["Del Himno", "De la Revolución", "De la Patria", "De la Constitución"], "answer": 2},
+    {"question": "¿Qué presidió Céspedes en la Asamblea de Guáimaro de 1869?", "options": ["La República de Cuba en Armas, como su primer presidente", "El Partido Revolucionario Cubano", "La Invasión a Occidente", "La toma de La Habana"], "answer": 0},
+    {"question": "¿Qué se celebra en Cuba cada 10 de octubre?", "options": ["El Día de la Cultura Nacional", "El cumpleaños de Céspedes", "El Día de la Rebeldía Nacional", "El fin de la Guerra de los Diez Años"], "answer": 2}
+]

@@ -1,0 +1,7 @@
+[
+    {"question": "¿Quién compuso la melodía del Himno de Bayamo?", "options": ["Manuel Muñoz Cedeño", "Pedro Figueredo (Perucho)", "Antonio Rodríguez Ferrer", "Odilio Urfé"], "answer": 1},
+    {"question": "¿Quién hizo el arreglo instrumental de la marcha?", "options": ["Perucho Figueredo", "José Martí", "Manuel Muñoz Cedeño", "Emilio Agramonte"], "answer": 2},
+    {"question": "¿Dónde se interpretó el Himno por primera vez en público?", "options": ["En la Iglesia Mayor de Bayamo", "En la plaza de Cárdenas", "En El Morro de La Habana", "En el ingenio La Demajagua"], "answer": 0},
+    {"question": "¿Qué se celebra en Cuba cada 20 de octubre?", "options": ["El Grito de Yara", "El Día de la Rebeldía Nacional", "El Día de la Cultura Nacional", "El fin de la Guerra de los Diez Años"], "answer": 2},
+    {"question": "La letra original tenía seis estrofas. ¿Cuántas se conservan en la versión oficial?", "options": ["Cuatro", "Dos", "Tres", "Cinco"], "answer": 1}
+]

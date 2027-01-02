@@ -1,0 +1,7 @@
+[
+    {"question": "¿Cuál es el nombre científico del tocororo?", "options": ["Priotelus temnurus", "Hedychium coronarium", "Roystonea regia", "Trogon elegans"], "answer": 0},
+    {"question": "¿Cómo llamaban los aborígenes cubanos al tocororo?", "options": ["Cuban trogon", "Quetzal", "Soplillo", "Guatiní"], "answer": 3},
+    {"question": "¿Por qué el tocororo es el Ave Nacional de Cuba?", "options": ["Por su canto y su tamaño", "Por su plumaje con los colores de la bandera y su resistencia al cautiverio", "Porque es el más rápido del país", "Porque solo vive en Cuba"], "answer": 1},
+    {"question": "¿Dónde anida el tocororo?", "options": ["En huecos de pájaros carpinteros recién abandonados", "En nidos de palma", "En cuevas de montaña", "En el suelo del bosque"], "answer": 0},
+    {"question": "El tocororo es el único representante en Cuba de su familia. ¿Cuál es?", "options": ["Psittacidae", "Trogonidae", "Trochilidae", "Corvidae"], "answer": 1}
+]
